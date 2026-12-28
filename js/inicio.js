@@ -6,7 +6,7 @@ CENAS.inicio = {
   sempre: true,
   entra() {
     this.temSave = carrega(); this.pet = this.temSave ? A.id : 'caramelo';
-    const m = el('div', 'menu'); m.append(el('h1', '', 'Meu Resgatinho'), el('p', '', 'Resgate, limpe, alimente e ame o seu pet!'));
+    const m = el('div', 'menu'); m.append(el('h1', '', 'Pet Rescue'), el('p', '', 'Resgate, limpe, alimente e ame o seu pet!'));
     if (this.temSave) m.append(botao('grande', 'Continuar', () => irPara('casa')), botao('fino', 'Começar de novo', () => this.zerar()));
     else m.append(botao('grande', 'Jogar', () => { E = novoEstado(); A = null; irPara('escolha'); }));
     const t = el('div', 'topo'); t.append(el('i'), UI.btSom()); UI.cam.append(m, t);

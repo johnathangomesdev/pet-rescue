@@ -1,4 +1,4 @@
-# Meu Resgatinho: registro técnico
+# Pet Rescue: registro técnico
 
 Idioma do jogo, do código e do usuário: português (BR). Sem build e sem bibliotecas; tem de abrir direto por `file://`.
 
@@ -15,6 +15,7 @@ Idioma do jogo, do código e do usuário: português (BR). Sem build e sem bibli
 | `js/casa.js` | Sala com até `MAX_PETS` pets, necessidades (`quer`), sujeira da casa (`sujaCasa`), noite |
 | `js/banho.js`, `js/higiene.js`, `js/cozinha.js`, `js/faxina.js`, `js/armario.js` | Uma cena de cuidado por arquivo (higiene tem o menu e as 6 partes) |
 
+- **GitHub Pages:** serve a branch `main`, pasta raiz, em https://johnathangomesdev.github.io/pet-rescue/ . Só caminhos relativos; `.nojekyll` evita o processamento do Jekyll.
 - **Coordenadas:** unidades virtuais `W`×`H` (mínimo 600×720), `ESC` = px por unidade. `TOPO` e `BASE` = faixas ocupadas pela interface. No CSS, `1em` = 16 unidades (`--u`).
 - **Pet:** origem no chão entre as patas, y negativo para cima, ~560 de altura. Roupa e sujeira usam essas coordenadas.
 - **Estado:** `E` = casa (`pets`, `dia`, `estrelas`, `chao`), `A` = pet cuidado agora (`fome`, `higiene`, `carinho`, `lama`, `roupa`, `cuid`, `rot` = tarefas feitas hoje, zerado ao dormir). Não mude `CHAVE`: `carrega()` converte saves antigos.

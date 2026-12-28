@@ -1,4 +1,6 @@
-# Meu Resgatinho
+# Pet Rescue
+
+**Jogar:** https://johnathangomesdev.github.io/pet-rescue/
 
 Jogo infantil: resgate até 3 pets abandonados, leve para casa e cuide deles todos os dias.
 Protótipo jogável no computador (mouse) e no celular (toque), em pé ou deitado.
