@@ -56,7 +56,7 @@ function ajusta() {
   cv.width = w * DPR; cv.height = h * DPR;
   const u = Math.max(ESC, .6);
   document.documentElement.style.setProperty('--u', u);
-  TOPO = 92 * u / ESC; BASE = 150 * u / ESC;
+  TOPO = 118 * u / ESC; BASE = 150 * u / ESC;
   limpaFundos();
   if (cena && cena.ajusta) cena.ajusta();
 }
@@ -78,20 +78,24 @@ function posPt(e) {
   Pt.ax = Pt.x; Pt.ay = Pt.y; Pt.x = e.clientX / ESC; Pt.y = e.clientY / ESC;
   Pt.toque = e.pointerType !== 'mouse'; Pt.visto = true;
 }
+/* também usado pela bandeja: pegar a ferramenta e já sair arrastando */
+function apertaPt(e) {
+  if (Pt.baixo) return false;
+  Som.liga(); posPt(e); Pt.ax = Pt.x; Pt.ay = Pt.y; Pt.baixo = true; Pt.id = e.pointerId; Pt.parado = 0; Mao.x = Pt.x; Mao.y = Pt.y;
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {} return true;
+}
 cv.addEventListener('pointerdown', e => {
-  if (Pt.baixo) return;
-  Som.liga(); posPt(e); Pt.ax = Pt.x; Pt.ay = Pt.y; Pt.baixo = true; Pt.id = e.pointerId; Pt.parado = 0;
-  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  if (!apertaPt(e)) return;
   if (cena && cena.aperta && !UI.aberto) cena.aperta(Pt.x, Pt.y);
 });
 cv.addEventListener('pointermove', e => {
   if (Pt.baixo && e.pointerId !== Pt.id) return;
-  posPt(e); if (Pt.baixo) Pt.parado = 0;
+  posPt(e); if (Pt.baixo) { Pt.parado = 0; Mao.x = Pt.x; Mao.y = Pt.y; }
   if (cena && cena.move && !UI.aberto) cena.move(Pt.x, Pt.y);
 });
 function soltaPt(e) {
   if (!Pt.baixo || e.pointerId !== Pt.id) return;
-  Pt.baixo = false; if (cena && cena.solta) cena.solta(Pt.x, Pt.y);
+  Pt.baixo = false; Mao.x = Pt.x; Mao.y = Pt.y; if (cena && cena.solta) cena.solta(Pt.x, Pt.y);
 }
 cv.addEventListener('pointerup', soltaPt); cv.addEventListener('pointercancel', soltaPt);
 
@@ -182,32 +186,49 @@ const Som = {
 };
 
 /* ---------- estado salvo ---------- */
-const CHAVE = 'meu_resgatinho_v1';
-const novoEstado = () => ({ pet: null, nome: '', dia: 1, fome: 25, higiene: 5, carinho: 30, estrelas: 0, banhos: 0, lama: true, roupa: {}, chao: [], vaiFazer: 0 });
-let E = novoEstado();
-function salva() { if (!E.pet) return; try { localStorage.setItem(CHAVE, JSON.stringify(E)); } catch (_) {} }
-function carrega() { try { const s = JSON.parse(localStorage.getItem(CHAVE)); if (s && PETS[s.pet]) { E = Object.assign(novoEstado(), s); return true; } } catch (_) {} return false; }
+const CHAVE = 'meu_resgatinho_v1'; // a chave não muda: saves antigos (um pet só) são convertidos em carrega()
+/* E = a casa toda; A = o pet que está sendo cuidado agora */
+const CUIDADOS = ['dentes', 'olhos', 'orelhas', 'patas', 'ferida', 'pulgas'];
+const novoEstado = () => ({ v: 2, pets: [], sel: 0, dia: 1, estrelas: 0, chao: [] });
+const novoPet = (id, nome) => ({ id, nome, fome: 25, higiene: 5, carinho: 35, lama: true, roupa: {}, vai: 0, cuid: { dentes: 15, olhos: 10, orelhas: 15, patas: 15, ferida: 0, pulgas: 0 } });
+let E = novoEstado(), A = null;
+function salva() { if (!E.pets.length) return; E.sel = Math.max(0, E.pets.indexOf(A)); try { localStorage.setItem(CHAVE, JSON.stringify(E)); } catch (_) {} }
+function carrega() {
+  try {
+    let s = JSON.parse(localStorage.getItem(CHAVE)); if (!s) return false;
+    if (s.pet) { // versão 1: um pet só, com menos espaços de roupa
+      const r = s.roupa || {}, a = novoPet(s.pet, s.nome), n = r.pescoco; Object.assign(a, { fome: s.fome, higiene: s.higiene, carinho: s.carinho, lama: s.lama, roupa: {} });
+      if (r.corpo) a.roupa.corpo = r.corpo; if (r.cabeca) a.roupa.cabeca = r.cabeca; if (n === 'coleira') a.roupa.coleira = n; if (r.rosto || (n && n !== 'coleira')) a.roupa.acessorio = r.rosto || n;
+      s = { pets: [a], dia: s.dia, estrelas: s.estrelas };
+    }
+    s.pets = (s.pets || []).filter(a => PETS[a.id]).slice(0, 3).map(a => { const n = Object.assign(novoPet(a.id, a.nome), a); n.cuid = Object.assign(novoPet(a.id).cuid, a.cuid); for (const k in n.roupa) if (!ROUPAS[n.roupa[k]]) delete n.roupa[k]; return n; });
+    if (!s.pets.length) return false; E = Object.assign(novoEstado(), s); A = E.pets[E.sel] || E.pets[0]; return true;
+  } catch (_) { return false; }
+}
 
 /* ---------- cenas ---------- */
 const CENAS = {}; let cena = null, trocando = false;
 function irPara(nome, dado) {
   if (trocando) return; trocando = true; const v = $('#veu'); v.classList.add('on');
   setTimeout(() => {
-    UI.limpa(); parts = []; Pt.parado = 0; Pt.baixo = false; cena = CENAS[nome]; cena.nome = nome;
+    UI.limpa(); parts = []; Mao.larga(); Pt.travado = 0; Pt.parado = 0; Pt.baixo = false; cena = CENAS[nome]; cena.nome = nome;
     document.body.dataset.cena = nome; cena.entra(dado); salva();
     trocando = false; v.classList.remove('on');
   }, cena ? 260 : 0);
 }
 
-/* mão que mostra o que fazer quando a criança para (serve para quem ainda não lê) */
+/* dedo que mostra o que fazer: quando a criança para, ou quando esfrega há tempo sem avançar
+   (ficou faltando uma parte). Um círculo pulsa no lugar exato. */
 function maoDica(g) {
-  if (!cena || !cena.dica || Pt.baixo || UI.aberto || Pt.parado < 1.8) return;
+  if (!cena || !cena.dica || UI.aberto || trocando) return; const preso = Pt.travado > 6;
+  if (!preso && (Pt.baixo || Pt.parado < 1.8)) return;
   const c = cena.dica(); if (!c || !c.length) return;
-  const T = 1.7, k = ((Pt.parado - 1.8) % T) / T; let x, y;
+  const T = 1.7, tp = Math.max(Pt.parado - 1.8, Pt.travado - 6), k = (tp % T) / T, z = c[0];
+  g.globalAlpha = .9 * (1 - k); eli(g, z.x, z.y, 26 + k * 34, 26 + k * 34, null, '#fff', 9); eli(g, z.x, z.y, 26 + k * 34, 26 + k * 34, null, '#ff7059', 5); g.globalAlpha = 1; let x, y;
   if (c.esfrega) { x = c[0].x + Math.sin(k * TAU * 2) * 45; y = c[0].y + Math.sin(k * TAU) * 22; }
   else if (c.length === 1) { x = c[0].x; y = c[0].y - Math.abs(Math.sin(k * Math.PI * 2)) * 22; }
   else { const q = lim(k * 1.3, 0, 1) * (c.length - 1), i = Math.min(c.length - 2, q | 0), f = q - i; x = mix(c[i].x, c[i + 1].x, f); y = mix(c[i].y, c[i + 1].y, f); }
-  g.globalAlpha = Math.min(1, (Pt.parado - 1.8) * 3);
+  g.globalAlpha = Math.min(1, tp * 3);
   em(g, x, y, .95, -.25, g => {
     pinta(g, 'M-10,4 C-10,-10 10,-10 10,4 L10,42 C20,36 30,40 31,50 C42,48 48,56 47,68 L43,100 C40,118 28,124 12,124 C-8,124 -16,114 -24,100 L-40,72 C-46,60 -32,52 -24,62 L-10,78Z', '#ffe0c4', TINTA, 5);
     linha(g, [[10, 42], [10, 62]], TINTA, 4); linha(g, [[30, 52], [30, 66]], TINTA, 4);
@@ -219,6 +240,7 @@ let ultT = 0;
 function quadro(t) {
   const dt = lim((t - ultT) / 1000 || 0, 0, .05); ultT = t; agora += dt; Pt.parado += dt;
   tela.setTransform(ESC * DPR, 0, 0, ESC * DPR, 0, 0);
+  if (cena && cena.progresso) { const p = lim(cena.progresso() || 0, 0, 1); if (Math.abs(p - (Pt.prog || 0)) > .004) { Pt.travado = 0; Pt.prog = p; } else if (!UI.aberto) Pt.travado += dt; UI.barra(p); }
   if (cena) { if (!UI.aberto || cena.sempre) cena.atualiza(dt); atualizaParts(dt); cena.desenha(tela); desenhaParts(tela); maoDica(tela); }
   Som.musica(); requestAnimationFrame(quadro);
 }

@@ -23,8 +23,8 @@ function planta(g, x, y, s) { em(g, x, y, s, 0, g => { ['M0,-70 C-70,-90 -90,-16
 function quadroP(g, x, y, s) { em(g, x, y, s, -.03, g => { cx(g, -58, -48, 116, 96, 8, '#fff3e2', TINTA, 5); cx(g, -44, -35, 88, 70, 4, '#ffb0a0'); em(g, 0, 3, 1.5, 0, g => { g.fillStyle = '#fff'; pata(g); }); }); }
 
 const FUNDOS = {
-  inicio(g) { this.sala(g, CENAS.inicio.lugar()); },
-  sala(g, L = lugarPet()) {
+  inicio(g) { this.cantinho(g, CENAS.inicio.lugar()); },
+  cantinho(g, L = lugarPet()) {
     const y = L.y - 150 * L.s, larga = W > 900;
     parede(g, y, '#a9ddd0', '#98d1c3', pata);
     if (larga) { janela(g, W * .17, y * .34, Math.min(230, W * .17), y * .46); quadroP(g, W * .78, y * .36, 1.15); quadroP(g, W * .9, y * .5, .85); }
@@ -74,4 +74,23 @@ const FUNDOS = {
     const lx = W * .84; const lz = g.createRadialGradient(lx - 60, y - 330, 10, lx - 60, y - 250, 420); lz.addColorStop(0, 'rgba(255,220,130,.6)'); lz.addColorStop(1, 'rgba(255,220,130,0)'); g.fillStyle = lz; g.fillRect(0, 0, W, H);
     pinta(g, new Path2D(`M${lx},${y + 26} L${lx},${y - 350} Q${lx},${y - 390} ${lx - 60},${y - 384}`), null, '#2b2f50', 16); pinta(g, new Path2D(`M${lx - 94},${y - 352} L${lx - 78},${y - 388} L${lx - 42},${y - 388} L${lx - 26},${y - 352}Z`), '#ffe08a', '#2b2f50', 6);
   }
+  ,
+  /* a sala da casa, com chão grande para os pets passearem */
+  lar(g) {
+    const y = pisoY(), larga = W > 900; parede(g, y, '#a9ddd0', '#98d1c3', pata);
+    if (larga) { janela(g, W * .3, y * .3, Math.min(230, W * .16), y * .46); quadroP(g, W * .62, y * .5, .95); quadroP(g, W * .7, y * .62, .7); const p = W * .79; cx(g, p, y - 150, W * .15, 150, 10, '#c98a4b', TINTA, 6); linha(g, [[p, y - 78], [p + W * .15, y - 78]], TINTA, 5); ['#ff7059', '#ffc93c', '#5aa9e6', '#35b8a6', '#ff9aa2'].forEach((c, i) => cx(g, p + 14 + i * 22, y - 138, 20, 58, 4, c, TINTA, 4)); eli(g, p + W * .11, y - 98, 20, 20, '#ff7059', TINTA, 4); }
+    else { janela(g, W * .1, y * .42, 170, y * .4); quadroP(g, W * .56, y * .62, .95); quadroP(g, W * .8, y * .56, .75); }
+    chaoMadeira(g, y); rodape(g, y); planta(g, W * .95, y + 30, .75);
+    tapete(g, W / 2, y + (H - BASE - y) * .56, Math.min(W * .34, 380), (H - BASE - y) * .22, '#ff9d86', '#ffd9b8');
+    CAMAS.forEach((q, i) => { const c = pontoSala(q[0], q[1]); em(g, c.x, c.y, c.s * 1.15, 0, g => { eli(g, 20, 4, 236, 62, 'rgba(61,28,40,.18)'); eli(g, 20, -8, 230, 62, ['#5aa9e6', '#ffc93c', '#b58be0'][i], TINTA, 7); eli(g, 20, -14, 180, 42, '#fff3e2', TINTA, 6); }); });
+  },
+  clinica(g) {
+    const y = lugarPet().y - 110 * lugarPet().s; g.fillStyle = '#ffd9a0'; g.fillRect(0, 0, W, y); g.fillStyle = '#ffcf8a'; for (let x = 0; x < W; x += 80) g.fillRect(x, 0, 40, y);
+    if (W > 900) { const p = W * .72; cx(g, p, y * .3, 240, 16, 6, '#c98a4b', TINTA, 5); em(g, p + 176, y * .3 - 92, .8, 0, g => FERR.pomada(g)); em(g, p + 40, y * .3 - 44, .7, 0, g => cx(g, -26, -36, 52, 78, 10, '#8be5d8', TINTA, 6)); em(g, p + 120, y * .3 - 40, .7, 0, g => { cx(g, -44, -24, 88, 72, 12, '#fff', TINTA, 6); linha(g, [[0, -6], [0, 32]], '#e8434f', 14); linha(g, [[-19, 13], [19, 13]], '#e8434f', 14); }); janela(g, W * .08, y * .24, 190, y * .46); }
+    g.fillStyle = '#f3e3cf'; g.fillRect(0, y, W, H - y); linha(g, [[0, y], [W, y]], TINTA, 5); const L = lugarPet(); tapete(g, L.x, L.y - 8, Math.min(W * .45, 260 * L.s), 58 * L.s, '#8be5d8', '#fff3e2');
+  }
 };
+/* ponto da sala: fx de 0 a 1 (largura), fy de 0 (fundo) a 1 (frente); s = tamanho do pet ali */
+const CAMAS = [[.16, .2], [.5, .06], [.83, .24]];
+function pisoY() { return W > 900 ? H * .4 : H * .33; }
+function pontoSala(fx, fy) { const y0 = pisoY() + 24, y1 = H - BASE - 26, b = W > 900 ? .4 : .42; return { x: W * fx, y: y0 + (y1 - y0) * fy, s: b * (.78 + fy * .4) }; }

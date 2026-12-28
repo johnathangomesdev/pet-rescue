@@ -104,6 +104,41 @@ function desenhaRosto(g, p, o) {
   if (h === 'triste') { const q = (t * .5) % 1; g.globalAlpha = 1 - q; em(g, 84, -300 + q * 46, 1, 0, g => pinta(g, 'M0,-12 C10,2 8,10 0,10 C-8,10 -10,2 0,-12Z', '#8fdcf5', '#fff', 2)); g.globalAlpha = 1; }
 }
 /* o: {t,humor,olhar,boca,fecha,roupa,camada(g),sujo,feliz} */
+const roupaPescoco = (g, r, t) => { if (r.coleira) ROUPAS[r.coleira].des(g, t); if (r.acessorio && ROUPAS[r.acessorio].pescoco) ROUPAS[r.acessorio].des(g, t); };
+const roupaRosto = (g, r, t) => { if (r.acessorio && !ROUPAS[r.acessorio].pescoco) ROUPAS[r.acessorio].des(g, t); };
+/* paleta encardida para as poses em que não dá para usar as camadas de sujeira */
+const _pal = {};
+function palSuja(id, q) {
+  q = Math.round(lim(q, 0, 1) * 5) / 5; if (!q) return PETS[id]; const k = id + q; if (_pal[k]) return _pal[k];
+  const p = Object.assign({}, PETS[id]); ['base', 'luz', 'somb', 'claro', 'orelha', 'listra', 'mancha'].forEach(c => { if (p[c]) p[c] = mixCor(p[c], '#75583c', q * .62); }); return _pal[k] = p;
+}
+function cabecaSolta(g, p, r, o, t) {
+  if (r.cabeca && ROUPAS[r.cabeca].tras) ROUPAS[r.cabeca].tras(g, t);
+  desenhaCabeca(g, p, Math.sin(t * (o.anda ? 11 : 2)) * (o.anda ? 1.6 : .6)); if (r.cabeca) ROUPAS[r.cabeca].des(g, t); desenhaRosto(g, p, o); roupaRosto(g, r, t);
+}
+/* andando para a direita (espelhe para a esquerda) */
+const TRONCO = 'M-128,-172 C-120,-214 -40,-218 30,-212 C92,-208 116,-160 100,-110 C92,-74 60,-72 -10,-72 C-80,-72 -118,-74 -128,-112 C-134,-132 -132,-152 -128,-172Z';
+function desenhaAndando(g, id, o = {}) {
+  const p = palSuja(id, o.sujo || 0), t = o.t || 0, r = o.roupa || {}, w = t * 11, pulo = Math.abs(Math.sin(w)) * 9;
+  const perna = (x, f, longe) => em(g, x, -98, 1, Math.sin(w + f) * .5, g => { pinta(g, 'M-23,-14 L-20,74 C-22,96 26,98 24,74 L23,-14', longe ? p.somb : p.base, p.lin, 5); pinta(g, 'M-20,66 C-22,96 26,98 24,72 L12,64 L2,72 L-8,62Z', p.claro); pinta(g, 'M-20,66 C-22,96 26,98 24,72', null, p.lin, 5); });
+  g.save(); g.globalAlpha = .2; eli(g, 0, -4, 150, 22, '#3d1c28'); g.globalAlpha = 1; g.translate(0, -pulo);
+  if (r.corpo === 'heroi') pinta(g, new Path2D(`M40,-206 C-60,-240 -170,-190 ${-210 + Math.sin(w) * 10},-110 C-140,-120 -60,-110 -10,-100Z`), '#e8434f', TINTA, 5);
+  perna(-74, Math.PI, true); perna(72, 0, true);
+  g.save(); g.translate(-22, -118); g.scale(-1, 1); desenhaRabo(g, p, t, 0, true); g.restore();
+  sombreado(g, TRONCO, p, -220, -60); g.save(); g.clip(cam(TRONCO)); if (p.mancha) eli(g, -60, -190, 52, 38, p.mancha); if (p.listra) [-86, -46, -6].forEach(x => pinta(g, `M${x - 9},-222 L${x + 11},-222 L${x + 3},-160Z`, p.listra)); eli(g, 0, -62, 100, 28, p.claro);
+  if (r.corpo) { g.fillStyle = ROUPAS[r.corpo].cor; g.fillRect(-62, -230, 200, 170); linha(g, [[-62, -230], [-62, -60]], TINTA, 5); } g.restore(); pinta(g, TRONCO, null, p.lin, 5);
+  perna(-94, 0); perna(50, Math.PI);
+  g.translate(74, 66 + Math.sin(w * 2) * 3); g.scale(.94, .94); roupaPescoco(g, r, t); cabecaSolta(g, p, r, Object.assign({}, o, { anda: true }), t); g.restore();
+}
+/* enroscado, dormindo */
+function desenhaDormindo(g, id, o = {}) {
+  const p = palSuja(id, o.sujo || 0), t = o.t || 0, r = o.roupa || {}, d = 'M-110,-20 C-140,-150 60,-190 150,-120 C210,-70 190,-6 140,-4 L-70,-4 C-96,-4 -106,-10 -110,-20Z';
+  g.save(); g.globalAlpha = .2; eli(g, 20, -2, 190, 22, '#3d1c28'); g.globalAlpha = 1;
+  g.save(); g.scale(1, 1 + Math.sin(t * 1.8) * .025); sombreado(g, d, p, -170, 10); g.save(); g.clip(cam(d)); if (p.mancha) eli(g, 110, -120, 56, 46, p.mancha); if (p.listra) [40, 86, 130].forEach(x => pinta(g, `M${x - 10},-180 L${x + 14},-180 L${x + 8},-92Z`, p.listra));
+  if (r.corpo) { g.fillStyle = ROUPAS[r.corpo].cor; g.fillRect(-120, -190, 190, 190); linha(g, [[70, -190], [70, 0]], TINTA, 5); } g.restore(); pinta(g, d, null, p.lin, 5);
+  pinta(g, 'M176,-40 C190,20 60,6 -20,-14', null, p.lin, 44); pinta(g, 'M176,-40 C190,20 60,6 -20,-14', null, p.base, 34); eli(g, -20, -14, 15, 15, p.claro); g.restore();
+  g.translate(-58, 176 + Math.sin(t * 1.8) * 2); g.scale(.86, .86); g.translate(0, -16); cabecaSolta(g, p, r, Object.assign({}, o, { humor: 'dorme' }), t * .3); g.restore();
+}
 function desenhaPet(g, id, o = {}) {
   const p = PETS[id], t = o.t || 0, r = o.roupa || {};
   g.save(); if (!o.fixo) g.scale(1 - Math.sin(t * 2.2) * .005, 1 + Math.sin(t * 2.2) * .009);
@@ -113,7 +148,8 @@ function desenhaPet(g, id, o = {}) {
   desenhaCorpo(g, p);
   if (o.camada) o.camada(g);
   if (r.corpo) ROUPAS[r.corpo].des(g, t);
-  if (r.pescoco) ROUPAS[r.pescoco].des(g, t);
+  if (r.brinquedo) ROUPAS[r.brinquedo].des(g, t);
+  roupaPescoco(g, r, t);
   g.save();
   if (!o.fixo && !o.camada) { g.translate(0, -220); g.rotate(Math.sin(t * 1.3) * .025); g.translate(0, 220); }
   if (r.cabeca && ROUPAS[r.cabeca].tras) ROUPAS[r.cabeca].tras(g, t);
@@ -121,7 +157,7 @@ function desenhaPet(g, id, o = {}) {
   if (o.camada) { g.save(); g.beginPath(); g.rect(-210, -580, 420, 370); g.clip(); o.camada(g); g.restore(); }
   if (r.cabeca) ROUPAS[r.cabeca].des(g, t);
   desenhaRosto(g, p, o);
-  if (r.rosto) ROUPAS[r.rosto].des(g, t);
+  roupaRosto(g, r, t);
   g.restore(); g.restore();
 }
 /* posição padrão do pet: o maior possível entre a barra de cima e a de baixo */
@@ -174,7 +210,7 @@ class Camada {
   desenha(g, a = 1) { g.globalAlpha *= a; g.drawImage(this.c, this.x, this.y, this.w, this.h); g.globalAlpha = 1; }
 }
 /* silhueta do pet, para a sujeira nunca passar da borda */
-const _silh = {};
+const _silh = {}; let _sa = {};
 function silhueta(id) {
   if (_silh[id]) return _silh[id]; const c = novaTela(630, 870), q = c.getContext('2d'); q.scale(1.5, 1.5); q.translate(210, 570);
   desenhaCorpo(q, PETS[id]); desenhaCabeca(q, PETS[id]); return _silh[id] = c;
@@ -218,3 +254,4 @@ function camadaSuja(id, higiene, lama) {
   if (higiene > 60 && !lama) return null; const s = sujeiraDe(id);
   return g => { s.enc.desenha(g, lama ? 1 : lim((60 - higiene) / 60, 0, 1)); if (lama) s.lama.desenha(g); };
 }
+function silAlfa(x, y) { const id = A.id; if (!_sa[id]) { const c = novaTela(210, 290), q = c.getContext('2d'); q.drawImage(silhueta(id), 0, 0, 210, 290); _sa[id] = q.getImageData(0, 0, 210, 290).data; } const i = ((x + 210) / 2 | 0), j = ((y + 570) / 2 | 0); return i >= 0 && j >= 0 && i < 210 && j < 290 && _sa[id][(j * 210 + i) * 4 + 3] > 100; }

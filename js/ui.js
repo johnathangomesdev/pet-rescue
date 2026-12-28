@@ -13,6 +13,7 @@ const IC = {
   banheira: () => icone(g => { [[-34, -20, 16], [-8, -30, 20], [22, -22, 17]].forEach(p => eli(g, p[0], p[1], p[2], p[2], '#fff', '#9fd4e6', 4)); pinta(g, 'M-58,-12 C-56,34 -40,42 -24,42 L24,42 C40,42 56,34 58,-12Z', '#5aa9e6', TINTA, 6); cx(g, -66, -20, 132, 16, 8, '#fff', TINTA, 5); }, 48, .62, 0, 0),
   panela: () => icone(g => { pinta(g, 'M-20,-44 Q-28,-56 -18,-66 M8,-44 Q0,-56 10,-66', null, '#fff', 7); cx(g, -70, -14, 140, 18, 9, TINTA); pinta(g, 'M-50,-22 L50,-22 L44,38 Q0,48 -44,38Z', '#ff7059', TINTA, 6); cx(g, -58, -34, 116, 18, 9, '#ffc93c', TINTA, 5); }, 48, .58, 0, 8),
   roupa: () => icone(g => { g.translate(0, 148); ROUPAS.listrada.des(g); }, 48, .27), cabide: () => icone(g => { g.translate(0, 148); ROUPAS.listrada.des(g); }, 48, .27),
+  escova: () => icone(FERR.escovadente, 48, .5, -36, 0), lupa: () => icone(FERR.lupa, 48, .52, -14, -14), mais: () => icone(g => { pinta(g, coracao, '#ff6f7d', TINTA, 3.4); linha(g, [[0, -14], [0, 6]], '#fff', 5); linha(g, [[-10, -4], [10, -4]], '#fff', 5); }, 48, 1.15, 0, 7), rosto: id => icone(g => { g.translate(0, 350); desenhaCabeca(g, PETS[id]); desenhaRosto(g, PETS[id], { t: 1 }); }, 48, .27),
   pa: () => icone(FERR.pa, 48, .52, -18, 30),
   lua: () => icone(g => { pinta(g, 'M12,-40 C-34,-38 -48,8 -22,32 C2,54 38,40 44,12 C14,26 -10,-6 12,-40Z', '#ffe08a', TINTA, 6); em(g, 26, -18, .9, 0, g => pinta(g, estrela, '#fff', TINTA, 3)); }, 48, .72)
 };
@@ -25,9 +26,19 @@ const UI = {
   aviso(t) { const a = $('#aviso'); a.textContent = t; a.classList.add('on'); clearTimeout(this._a); this._a = setTimeout(() => a.classList.remove('on'), 2400); },
   btSom() { const b = botao('redondo', '', () => { Som.setMudo(!Som.mudo); b.replaceChildren(IC.som()); b.setAttribute('aria-pressed', Som.mudo); }, IC.som(), 'Ligar ou desligar o som'); return b; },
   /* topo dos mini games: voltar + som */
-  topoJogo() { const t = el('div', 'topo'); t.append(botao('redondo', '', () => irPara('casa'), IC.casa(), 'Voltar para casa'), this.btSom()); this.cam.append(t); },
-  passos(lista) { const b = el('ol', 'passos'); lista.forEach(p => { const li = el('li'); li.title = p.nome; li.append(p.ico, el('span', 'so-leitor', p.nome)); b.append(li); }); this.cam.append(b); this._p = b; },
-  passo(i) { [...this._p.children].forEach((li, k) => { li.className = k < i ? 'ok' : k === i ? 'vez' : ''; if (k === i) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); }); },
+  topoJogo(volta = 'casa') { const t = el('div', 'topo'); t.append(botao('redondo', '', () => irPara(volta), IC.casa(), 'Voltar'), this.btSom()); this.cam.append(t); },
+  /* bandeja: a ferramenta da vez brilha e precisa ser clicada para ir para a mão */
+  passos(lista) {
+    const b = el('div', 'passos'); b.setAttribute('role', 'toolbar'); b.setAttribute('aria-label', 'Ferramentas');
+    lista.forEach((p, i) => { const li = el('button', 'fer'); li.type = 'button'; li.title = p.nome; li.setAttribute('aria-label', p.nome); li.append(p.ico); li.addEventListener('pointerdown', e => { e.preventDefault(); Mao.clica(i, e); }); li.addEventListener('click', e => { if (!e.detail) Mao.clica(i); }); b.append(li); });
+    this.cam.append(b); this._p = b; this.vez = -1;
+  },
+  passo(i) { this.vez = i; [...this._p.children].forEach((li, k) => { li.className = 'fer ' + (k < i ? 'ok' : k === i ? 'vez' : ''); }); const v = this._p.children[i]; if (v && v.scrollIntoView) v.scrollIntoView({ block: 'nearest', inline: 'center' }); },
+  namao(q) { const v = this._p && this._p.children[this.vez]; if (v) v.classList.toggle('namao', q); },
+  barra(p) {
+    let b = this._b; if (!b || !b.isConnected) { b = this._b = el('div', 'barra', '', [el('i'), IC.estrela()]); b.setAttribute('role', 'progressbar'); b.setAttribute('aria-label', 'Progresso'); b.setAttribute('aria-valuemax', 100); this.cam.append(b); this._bv = -1; }
+    const v = Math.round(p * 100); if (v === this._bv) return; this._bv = v; b.firstChild.style.width = v + '%'; b.setAttribute('aria-valuenow', v); b.classList.toggle('cheia', v > 99);
+  },
   fim(titulo, texto, estrelas, depois) {
     E.estrelas += estrelas; salva(); Som.festa(); confete();
     const es = el('div', 'estrelas'); for (let i = 0; i < estrelas; i++) { const c = IC.estrela(); c.style.animationDelay = i * .18 + 's'; es.append(c); }
