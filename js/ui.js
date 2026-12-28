@@ -23,26 +23,18 @@ const UI = {
   fecha() { this.jan.replaceChildren(); this.jan.className = ''; this.aberto = false; },
   abre(card, cls = '') { this.jan.replaceChildren(card); this.jan.className = 'on ' + cls; this.aberto = true; Pt.baixo = false; const f = card.querySelector('input,button'); if (f && matchMedia('(hover:hover)').matches) f.focus({ preventScroll: true }); },
   msg(t) { let m = $('#msg'); if (!m) { m = el('p'); m.id = 'msg'; m.setAttribute('role', 'status'); this.cam.append(m); } m.textContent = t; m.classList.remove('pula'); void m.offsetWidth; m.classList.add('pula'); },
-  aviso(t) { const a = $('#aviso'); a.textContent = t; a.classList.add('on'); clearTimeout(this._a); this._a = setTimeout(() => a.classList.remove('on'), 2400); },
+  aviso(t) { const a = $('#aviso'); a.textContent = t; a.style.bottom = base() * ESC + 8 + 'px'; a.classList.add('on'); clearTimeout(this._a); this._a = setTimeout(() => a.classList.remove('on'), 2400); },
   btSom() { const b = botao('redondo', '', () => { Som.setMudo(!Som.mudo); b.replaceChildren(IC.som()); b.setAttribute('aria-pressed', Som.mudo); }, IC.som(), 'Ligar ou desligar o som'); return b; },
   /* topo dos mini games: voltar + som */
   topoJogo(volta = 'casa') { const t = el('div', 'topo'); t.append(botao('redondo', '', () => irPara(volta), IC.casa(), 'Voltar'), this.btSom()); this.cam.append(t); },
-  /* bandeja: a ferramenta da vez brilha e precisa ser clicada para ir para a mão */
+  /* embaixo ficam só os passos que faltam: o que acabou some */
   passos(lista) {
-    const b = el('div', 'passos'); b.setAttribute('role', 'toolbar'); b.setAttribute('aria-label', 'Ferramentas');
-    lista.forEach((p, i) => { const li = el('button', 'fer'); li.type = 'button'; li.title = p.nome; li.setAttribute('aria-label', p.nome); li.append(p.ico); li.addEventListener('pointerdown', e => { e.preventDefault(); Mao.clica(i, e); }); li.addEventListener('click', e => { if (!e.detail) Mao.clica(i); }); b.append(li); });
-    this.cam.append(b); this._p = b; this.vez = -1;
+    this._l = lista.map(p => { const li = el('li', 'falta-p', '', [p.ico, el('span', '', p.nome)]); li.title = p.nome; return li; });
+    this._p = el('ol', 'passos', '', this._l); this._p.setAttribute('aria-label', 'Passos que faltam'); this.cam.append(this._p);
   },
-  passo(i) { this.vez = i; [...this._p.children].forEach((li, k) => { li.className = 'fer ' + (k < i ? 'ok' : k === i ? 'vez' : ''); }); const v = this._p.children[i]; if (v && v.scrollIntoView) v.scrollIntoView({ block: 'nearest', inline: 'center' }); },
-  namao(q) { const v = this._p && this._p.children[this.vez]; if (v) v.classList.toggle('namao', q); },
+  passo(i) { this._l.forEach((li, k) => { li.classList.toggle('vez', k === i); if (k < i && li.isConnected && !li.classList.contains('foi')) { li.classList.add('foi'); setTimeout(() => { li.remove(); this._p.hidden = !this._p.children.length; }, 280); } }); },
   barra(p) {
     let b = this._b; if (!b || !b.isConnected) { b = this._b = el('div', 'barra', '', [el('i'), IC.estrela()]); b.setAttribute('role', 'progressbar'); b.setAttribute('aria-label', 'Progresso'); b.setAttribute('aria-valuemax', 100); this.cam.append(b); this._bv = -1; }
     const v = Math.round(p * 100); if (v === this._bv) return; this._bv = v; b.firstChild.style.width = v + '%'; b.setAttribute('aria-valuenow', v); b.classList.toggle('cheia', v > 99);
-  },
-  fim(titulo, texto, estrelas, depois) {
-    E.estrelas += estrelas; salva(); Som.festa(); confete();
-    const es = el('div', 'estrelas'); for (let i = 0; i < estrelas; i++) { const c = IC.estrela(); c.style.animationDelay = i * .18 + 's'; es.append(c); }
-    const card = el('div', 'card'); card.append(es, el('h2', '', titulo), el('p', '', texto), botao('grande', 'Continuar', () => { this.fecha(); depois ? depois() : irPara('casa'); }));
-    this.abre(card, 'baixo');
   }
 };

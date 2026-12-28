@@ -10,12 +10,12 @@ const saude = a => CUIDADOS.reduce((s, k) => s + a.cuid[k], 0) / CUIDADOS.length
 const sujoDe = a => a.lama ? 1 : lim((60 - a.higiene) / 60, 0, 1);
 const triste = a => a.lama || a.higiene < 30 || a.fome < 30;
 /* sujeira da casa: cocô, xixi, lixinho, pegada e teia, cada uma num lugar livre */
-const LUG = [[.1, .72], [.33, .9], [.64, .86], [.3, .3], [.68, .34], [.06, .98], [.5, .98], [.48, .56], [.2, .55]], TEIAS = [[.05, .3], [.5, .2], [.93, .3]];
+const LUG = [[.1, .72], [.33, .9], [.64, .86], [.3, .3], [.68, .34], [.06, .98], [.5, .98], [.48, .56], [.2, .55]], TEIAS = [[.05, .3], [.4, .2], [.93, .3]];
 function sujaCasa(t) {
   if (E.chao.length >= MAX_CHAO) return false; const l = t === 'teia' ? TEIAS : LUG, livres = l.map((_, i) => i).filter(i => !E.chao.some(c => (c.t === 'teia') === (t === 'teia') && c.i === i)); if (!livres.length) return false;
   E.chao.push({ t, i: sorteia(livres), v: Math.random() * 3 | 0 }); return true;
 }
-function lugarSujeira(c) { if (c.t === 'teia') return { x: W * TEIAS[c.i][0], y: Math.max(TOPO + 40, pisoY() * TEIAS[c.i][1] + 60), s: 1 }; const q = LUG[c.i], p = pontoSala(q[0], q[1]); return { x: p.x, y: p.y, s: 1 }; }
+function lugarSujeira(c) { if (c.t === 'teia') return { x: Banca.larg + (W - Banca.larg) * TEIAS[c.i][0], y: Math.max(TOPO + 40, pisoY() * TEIAS[c.i][1] + 60), s: 1 }; const q = LUG[c.i], p = pontoSala(q[0], q[1]), m = c.t === 'coco' || c.t === 'lixo' ? 64 : 128; return { x: lim(p.x, Banca.larg + m, W - m), y: p.y, s: 1 }; }
 function desenhaSujeira(g, c, k = 1) { if (c.t === 'coco') em(g, 0, -10, k, 0, coco); else if (c.t === 'lixo') em(g, 0, -8, k, 0, LIXINHOS[c.v]); else if (c.t === 'teia') em(g, 0, 0, k, 0, teia); else em(g, 0, 0, k, 0, g => { g.scale(1, .6); c.t === 'xixi' ? xixi(g, semente(c.i + 3)) : pegadas(g); }); }
 const casaLimpa = () => Math.max(0, 100 - E.chao.length * 12);
 
@@ -25,7 +25,7 @@ CENAS.casa = {
     this.vivos = E.pets.map((a, i) => ({ a, i, x: [.5, .28, .72][i], y: [.62, .78, .7][i], dir: 1, modo: 'senta', t: rnd(1.5, 4), z: 0, fala: rnd(2, 6) }));
     const f = this.ficha = el('div', 'ficha'), dir = el('div', 'dir'), est = el('div', 'saldo', '', [IC.estrela(), el('b', '', String(E.estrelas))]); est.title = 'Estrelas: liberam roupas e brinquedos';
     dir.append(est, UI.btSom(), botao('redondo', '', () => irPara('inicio'), IC.casa(), 'Tela inicial')); UI.cam.append(el('div', 'topo', '', [f, dir]), this.acoes = el('div', 'acoes'));
-    this.monta(); if (d && d.sel) this.escolhe(this.vivos.find(v => v.a === A)); else UI.aviso(E.pets.length > 1 ? 'Toque em um pet para cuidar dele!' : `Toque em ${E.pets[0].nome} para cuidar!`);
+    this.monta(); if (d && d.sel) { this.escolhe(this.vivos.find(v => v.a === A)); this.zoom = 1; Pt.parado = 1.8; } else UI.aviso(E.pets.length > 1 ? 'Toque em um pet para cuidar dele!' : `Toque em ${E.pets[0].nome} para cuidar!`);
   },
   /* ficha e botões mudam conforme há ou não um pet escolhido */
   monta() {
@@ -37,7 +37,7 @@ CENAS.casa = {
     else { this.vivos.forEach(v => bt('pet' + v.i, v.a.nome, IC.rosto(v.a.id), () => this.escolhe(v))); bt('faxina', 'Limpar', IC.pa(), () => this.faz('faxina')); if (E.pets.length < MAX_PETS) bt('resgatar', 'Resgatar', IC.mais(), () => this.faz('resgatar')); bt('dormir', 'Dormir', IC.lua(), () => this.faz('dormir')); }
     this.mostra();
   },
-  escolhe(v) { this.sel = v; if (v) { A = v.a; v.modo = 'senta'; Som.voz(PETS[A.id], triste(A)); UI.aviso(quer(A) ? { banho: `${A.nome} precisa de um banho!`, comida: `${A.nome} está com fome!`, pulgas: `${A.nome} está se coçando muito!`, higiene: `${A.nome} precisa de cuidados de higiene.`, carinho: `${A.nome} quer carinho!` }[quer(A)] : `${A.nome} está feliz!`); } Pt.parado = 0; this.monta(); salva(); },
+  escolhe(v) { this.sel = v; if (v) { A = v.a; v.modo = 'senta'; Som.voz(PETS[A.id], triste(A)); UI.aviso({ banho: `${A.nome} precisa de um banho!`, comida: `Agora é hora de ${A.nome} comer!`, higiene: `Agora, a higiene de ${A.nome}!`, vestir: `Agora, vamos vestir ${A.nome}!` }[proximo(A)] || `${A.nome} está feliz! Tudo pronto por hoje.`); } Pt.parado = 0; this.monta(); salva(); },
   faz(id) {
     if (this.noite) return;
     if (id === 'faxina') return E.chao.length ? irPara('faxina') : UI.aviso('A casa já está limpinha!');
@@ -51,7 +51,7 @@ CENAS.casa = {
   mostra() {
     const s = this.sel && this.sel.a, val = { casa: casaLimpa() }; if (s) Object.assign(val, { fome: s.fome, higiene: s.higiene, carinho: s.carinho, saude: saude(s) });
     for (const k in this.b) { const v = Math.round(val[k]); this.b[k][1].style.width = v + '%'; this.b[k][0].setAttribute('aria-valuenow', v); this.b[k][0].classList.toggle('baixo', v < 35); }
-    const q = s ? { pulgas: 'higiene' }[quer(s)] || quer(s) : ''; [...this.acoes.children].forEach(b => { const v = /^pet/.test(b.dataset.id) && this.vivos[+b.dataset.id[3]]; b.classList.toggle('pede', s ? b.dataset.id === q : v ? !!quer(v.a) : b.dataset.id === 'faxina' && casaLimpa() < 60); });
+    const q = s ? proximo(s) || (s.carinho < 40 ? '' : 'voltar') : ''; [...this.acoes.children].forEach(b => { const v = /^pet/.test(b.dataset.id) && this.vivos[+b.dataset.id[3]]; b.classList.toggle('pede', s ? b.dataset.id === q : v ? !!quer(v.a) : b.dataset.id === 'faxina' && casaLimpa() < 60); });
   },
   atualiza(dt) {
     this.zoom += ((this.sel ? 1 : 0) - this.zoom) * Math.min(1, dt * 7); this.olho = Math.max(0, this.olho - dt); this.moveBola(dt); this.vivos.forEach(v => this.vive(v, dt));
@@ -69,7 +69,7 @@ CENAS.casa = {
   },
   amanhece() {
     E.dia++; E.pets.forEach((a, i) => {
-      a.fome = Math.max(12, a.fome - 45); a.higiene = Math.max(12, a.higiene - 30); a.carinho = Math.max(15, a.carinho - 18); a.vai = 0; for (const k of ['dentes', 'olhos', 'orelhas', 'patas']) a.cuid[k] = Math.max(0, a.cuid[k] - rnd(25, 45));
+      a.fome = Math.max(12, a.fome - 45); a.higiene = Math.max(12, a.higiene - 30); a.carinho = Math.max(15, a.carinho - 18); a.vai = 0; a.rot = {}; for (const k of ['dentes', 'olhos', 'orelhas', 'patas']) a.cuid[k] = Math.max(0, a.cuid[k] - rnd(25, 45));
       if (Math.random() < .25) a.cuid.pulgas = 0; if (Math.random() < .2) a.cuid.ferida = 0; if ((E.dia + i) % 4 === 0) { a.lama = true; a.higiene = 5; delete a.roupa.corpo; sujaCasa('pegada'); }
     }); ['coco', 'xixi', 'lixo', 'teia'].forEach(sujaCasa);
   },
@@ -89,15 +89,15 @@ CENAS.casa = {
   onde(v) { const p = pontoSala(v.x, v.y); if (v !== this.sel) return p; const L = lugarPet(), k = this.zoom; return { x: mix(p.x, L.x, k), y: mix(p.y, L.y, k), s: mix(p.s, L.s, k) }; },
   acha(x, y) { const l = [...this.vivos].sort((a, b) => this.onde(b).y - this.onde(a).y); if (this.sel) l.sort((a, b) => (b === this.sel) - (a === this.sel)); return l.find(v => { const p = local(this.onde(v), x, y), alto = v.modo === 'dorme' && v !== this.sel ? 260 : 540; return Math.abs(p.x) < 195 && p.y > -alto && p.y < 30; }); },
   aperta(x, y) {
-    if (this.noite) return; const v = this.acha(x, y); if (this.sel) { if (v === this.sel) { coracoes(x, y, 2); Som.voz(PETS[A.id], triste(A)); this.olho = .5; A.carinho = Math.min(100, A.carinho + 1); } else this.escolhe(v || null); return; }
+    if (this.noite) return; const v = this.acha(x, y); if (this.sel) { if (v === this.sel) { this.afago = true; coracoes(x, y, 2); Som.voz(PETS[A.id], triste(A)); this.olho = .5; A.carinho = Math.min(100, A.carinho + 1); } else this.escolhe(v || null); return; }
     if (v) return this.escolhe(v); const s = E.chao.find(c => { const p = lugarSujeira(c); return dist(x, y, p.x, p.y) < 56; }); if (s) { Som.pop(); return irPara('faxina'); }
     const b = pontoSala(this.bola.x, this.bola.y); if (dist(x, y, b.x, b.y - 20) < 60) { this.bola.vz = 460; this.bola.vx = rnd(-.5, .5); this.bola.vy = rnd(-.2, .2); Som.tom(300, .12, .16, 'sine', 600); this.vivos.forEach(v => { if (!triste(v.a) && v.modo !== 'dorme') { v.modo = 'brinca'; v.n = 2; v.t = 0; } }); }
   },
-  move(x, y) { if (!Pt.baixo || !this.sel || this.acha(x, y) !== this.sel) return; A.carinho = Math.min(100, A.carinho + Math.min(40, dist(x, y, Pt.ax, Pt.ay)) / 80); this.olho = .5; if (Som.cada('car', .25)) { coracoes(x, y, 1); Som.plim(); } },
+  move(x, y) { if (!this.sel || this.acha(x, y) !== this.sel) { this.afago = false; return; } if (!Pt.baixo && (!this.afago || Pt.toque)) return; Pt.parado = 0; A.carinho = Math.min(100, A.carinho + Math.min(40, dist(x, y, Pt.ax, Pt.ay)) / 80); this.olho = .5; if (Som.cada('car', .25)) { coracoes(x, y, 1); Som.plim(); } },
   dica() {
-    if (this.noite) return null; const b = id => { const e = this.acoes.querySelector(`[data-id=${id}]`); return e && [centroDe(e)]; };
-    if (this.sel) { const q = quer(A), L = lugarPet(); return !q || q === 'carinho' ? esfregaDica({ x: L.x, y: L.y - 430 * L.s }) : b(q === 'pulgas' ? 'higiene' : q); }
-    const v = this.vivos.find(v => quer(v.a)); if (v) { const p = this.onde(v); return [{ x: p.x, y: p.y - 200 * p.s }]; } return casaLimpa() < 80 ? b('faxina') : null;
+    if (this.noite) return null; const b = id => { const e = id && this.acoes.querySelector(`[data-id=${id}]`); return e && [centroDe(e)]; };
+    if (this.sel) { const L = lugarPet(); return b(proximo(A)) || (A.carinho < 40 ? esfregaDica({ x: L.x, y: L.y - 430 * L.s }) : b('voltar')); }
+    const v = this.vivos.find(v => quer(v.a)) || this.vivos.find(v => proximo(v.a)); if (v) { const p = this.onde(v); return [{ x: p.x, y: p.y - 200 * p.s }]; } return b(casaLimpa() < 80 ? 'faxina' : 'dormir');
   },
   desenha(g) {
     fundo(g, 'lar'); const noite = this.noite ? lim(Math.min(this.noite, 6 - this.noite) * 1.1, 0, 1) : 0, l = [];
@@ -105,7 +105,7 @@ CENAS.casa = {
     const b = pontoSala(this.bola.x, this.bola.y); l.push([b.y, () => { g.globalAlpha = .2; eli(g, b.x, b.y, 24, 7, '#3d1c28'); g.globalAlpha = 1; desBola(g, b.x, b.y - 22 - this.bola.z * .5, 25, this.bola.rot); }]);
     this.vivos.forEach(v => { if (v !== this.sel) l.push([this.onde(v).y, () => this.pet(g, v)]); }); l.sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
     if (this.zoom > .02) { g.globalAlpha = this.zoom * .32; g.fillStyle = '#4b2a35'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
-    if (this.sel) this.pet(g, this.sel); if (!noite) this.vivos.forEach(v => { const q = quer(v.a); if (q && (!this.sel || v === this.sel)) this.balao(g, v, q); });
+    if (this.sel) this.pet(g, this.sel); if (!noite) this.vivos.forEach(v => { const eu = v === this.sel, n = proximo(v.a), q = eu ? (n === 'higiene' && v.a.cuid.pulgas < 40 ? 'pulgas' : n || quer(v.a)) : quer(v.a); if (q && (!this.sel || eu)) this.balao(g, v, q); });
     if (noite) {
       g.globalAlpha = noite * .66; g.fillStyle = '#28305e'; g.fillRect(0, 0, W, H); g.globalAlpha = noite; em(g, W * .86, H * .14, 1.5, 0, g => pinta(g, 'M12,-40 C-34,-38 -48,8 -22,32 C2,54 38,40 44,12 C14,26 -10,-6 12,-40Z', '#ffe08a')); const r = semente(8); for (let i = 0; i < 26; i++) em(g, r() * W, r() * H * .36, .3 + r() * .5 + Math.sin(agora * 2 + i) * .1, 0, g => pinta(g, estrela, '#fff')); g.globalAlpha = 1;
     }
@@ -121,7 +121,7 @@ CENAS.casa = {
   balao(g, v, q) {
     const p = this.onde(v), eu = v === this.sel, k = eu ? .92 : .62, alto = v.modo === 'dorme' && !eu ? 250 : 540; em(g, Math.min(W - 70 * k, p.x + 190 * p.s), Math.max(TOPO + 10, p.y - (alto - 60) * p.s + Math.sin(agora * 2.4 + v.i) * 5), k, 0, g => {
       pinta(g, 'M-40,34 L-64,66 L-10,48Z', '#fff', TINTA, 5); eli(g, 0, 0, 62, 54, '#fff', TINTA, 5); pinta(g, 'M-40,28 L-54,56 L-10,42Z', '#fff');
-      if (q === 'banho') em(g, 0, 6, .72, 0, FERR.esponja); else if (q === 'comida') em(g, 0, -4, .42, 0, g => tigela(g, '#e8a45c')); else if (q === 'pulgas') em(g, 0, 2, 1.1, 0, g => BICHOS.pulga(g, agora)); else if (q === 'higiene') em(g, -30, 12, .6, 0, FERR.escovadente); else em(g, 0, 8, 1.7, 0, g => pinta(g, coracao, '#ff6f7d', TINTA, 3));
+      if (q === 'banho') em(g, 0, 6, .72, 0, FERR.esponja); else if (q === 'comida') em(g, 0, -4, .42, 0, g => tigela(g, '#e8a45c')); else if (q === 'pulgas') em(g, 0, 2, 1.1, 0, g => BICHOS.pulga(g, agora)); else if (q === 'vestir') em(g, 0, 0, .34, 0, g => { g.translate(0, 148); ROUPAS.listrada.des(g); }); else if (q === 'higiene') em(g, -30, 12, .6, 0, FERR.escovadente); else em(g, 0, 8, 1.7, 0, g => pinta(g, coracao, '#ff6f7d', TINTA, 3));
     });
   }
 };

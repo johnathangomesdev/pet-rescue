@@ -93,4 +93,4 @@ const FUNDOS = {
 /* ponto da sala: fx de 0 a 1 (largura), fy de 0 (fundo) a 1 (frente); s = tamanho do pet ali */
 const CAMAS = [[.16, .2], [.5, .06], [.83, .24]];
 function pisoY() { return W > 900 ? H * .4 : H * .33; }
-function pontoSala(fx, fy) { const y0 = pisoY() + 24, y1 = H - BASE - 26, b = W > 900 ? .4 : .42; return { x: W * fx, y: y0 + (y1 - y0) * fy, s: b * (.78 + fy * .4) }; }
+function pontoSala(fx, fy) { const y0 = pisoY() + 24, y1 = H - base() - 26, a = Banca.larg, b = W > 900 ? .4 : .42; return { x: a + (W - a) * fx, y: y0 + (y1 - y0) * fy, s: b * (.78 + fy * .4) }; }

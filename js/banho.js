@@ -19,9 +19,9 @@ CENAS.banho = new class extends Jogo {
     if (d && d.chegou) UI.aviso(`${A.nome} chegou em casa! Vamos ao banho.`);
   }
   fimPasso() { if (this.i === 1 || this.i === 4) this.pausa = 1.6; }
-  jato() { if (!Pt.baixo || !Mao.tem) return; const f = pontoFerr(); for (let i = 0; i < 4; i++) part({ x: f.x + rnd(-48, 48), y: f.y + 16, vx: rnd(-14, 14), vy: rnd(520, 640), v: .3, r: 4, tipo: 'gota', cor: '#8fd6f0' }); Som.agua(); if (!this.molh) this.molh = fazMolhado(A.id); this.p.usa(f.x, f.y, f.x + .1, f.y); if (this.i === 1 && Math.random() < .3) estouro(f.x, f.y + 100, '#7d5236', 2, 140, 7); }
+  jato() { if (!Mao.ligada(lugarPet())) return; const f = pontoFerr(); for (let i = 0; i < 4; i++) part({ x: f.x + rnd(-48, 48), y: f.y + 16, vx: rnd(-14, 14), vy: rnd(520, 640), v: .3, r: 4, tipo: 'gota', cor: '#8fd6f0' }); Som.agua(); if (!this.molh) this.molh = fazMolhado(A.id); this.p.usa(f.x, f.y, f.x + .1, f.y); if (this.i === 1 && Math.random() < .3) estouro(f.x, f.y + 100, '#7d5236', 2, 140, 7); }
   vento(dt) {
-    if (!Pt.baixo || !Mao.tem) return; const f = pontoFerr(), L = lugarPet(), b = local(L, f.x, f.y); if (Som.cada('sec', .2)) Som.chiado(900, .3, .12, .4, 1000); if (Math.random() < .6) part({ x: f.x - 14, y: f.y + rnd(-18, 18), vx: rnd(-420, -260), vy: rnd(-40, 40), v: .4, r: 3, tipo: 'gota', cor: 'rgba(255,255,255,.85)' });
+    if (!Mao.ligada(lugarPet())) return; const f = pontoFerr(), L = lugarPet(), b = local(L, f.x, f.y); if (Som.cada('sec', .2)) Som.chiado(900, .3, .12, .4, 1000); if (Math.random() < .6) part({ x: f.x - 14, y: f.y + rnd(-18, 18), vx: rnd(-420, -260), vy: rnd(-40, 40), v: .4, r: 3, tipo: 'gota', cor: 'rgba(255,255,255,.85)' });
     for (const n of this.nos) if (dist(b.x - 52, b.y, n.x, n.y) < 70) n.q = Math.min(1, n.q + dt * 1.6); this.p.usa(f.x, f.y, f.x + .1, f.y);
   }
   espuma(x, y, a, b) {
@@ -31,9 +31,9 @@ CENAS.banho = new class extends Jogo {
   }
   prox() { if (this.passos[this.i + 1] && this.i + 1 === 4 && this.esp) this.esp.mede(); super.prox(); }
   vive(dt) { if (this.sac > 0) { this.sac -= dt; const L = lugarPet(); for (let i = 0; i < 4; i++) part({ x: L.x + rnd(-150, 150) * L.s, y: L.y - rnd(80, 480) * L.s, vx: rnd(-420, 420), vy: rnd(-260, 0), g: 700, v: .7, r: 5, tipo: 'gota', cor: '#8fd6f0' }); Som.agua(); } }
-  acaba() { A.lama = false; A.higiene = 100; A.carinho = Math.min(100, A.carinho + 12); UI.fim('Que limpeza!', `${A.nome} está com o pelo brilhando.`, 3, () => irPara('casa', { sel: 1 })); }
+  acaba() { A.lama = false; A.higiene = 100; A.carinho = Math.min(100, A.carinho + 12); sucesso('Que limpeza!', `${A.nome} está com o pelo brilhando.`, 3, 'banho'); }
   desenha(g) {
-    fundo(g, 'banheiro'); const L = lugarPet(), v = this, usa = Pt.baixo && Mao.tem && !this.pausa && this.i > 1, cedo = this.i < 2;
+    fundo(g, 'banheiro'); const L = lugarPet(), v = this, usa = Mao.ligada(L) && !this.pausa && this.i > 1, cedo = this.i < 2;
     if (this.sac > 0) L.r = Math.sin(agora * 40) * .07;
     desenhaNo(g, L, { roupa: {}, humor: this.sac > 0 || usa ? 'delicia' : cedo ? 'triste' : 'feliz', olhar: olharPara(L), sujo: this.lama ? 1 : this.enc ? .5 : 0, feliz: this.i > 6, camada(g) { if (v.enc) v.enc.desenha(g); if (v.lama) v.lama.desenha(g); if (v.molh) v.molh.desenha(g, v.i === 1 && v.lama ? lim((1 - v.lama.resto()) * 1.3, 0, 1) : 1); if (v.umid) v.umid.desenha(g); if (v.xam) v.xam.desenha(g); if (v.esp) v.esp.desenha(g); } });
     em(g, L.x, L.y, L.s, L.r || 0, g => { const p = PETS[A.id]; for (const n of this.nos) if (n.hp > 0 && n.q > 0) em(g, n.x, n.y, (.55 + n.hp * .55) * n.q, n.i, g => { pinta(g, 'M-26,6 C-34,-20 -4,-30 4,-10 C12,10 -16,14 -10,-2 C-2,-24 34,-20 26,4 C20,20 0,18 6,4 M-22,14 L-34,24 M22,12 L36,20 M2,-20 L6,-36', null, p.lin, 9); pinta(g, 'M-26,6 C-34,-20 -4,-30 4,-10 C12,10 -16,14 -10,-2 C-2,-24 34,-20 26,4 C20,20 0,18 6,4', null, p.somb, 4); }); });

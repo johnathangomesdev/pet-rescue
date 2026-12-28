@@ -5,6 +5,7 @@
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;background:#a9ddd0;overscroll-behavior:none}
 body{font:600 16px/1.3 "Baloo 2","Trebuchet MS",sans-serif;color:var(--tinta);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#dedo{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #tela{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 /* 1em = 16px do desenho: a interface cresce e encolhe junto com o canvas */
 #hud,#janela,#aviso{font-size:calc(var(--u)*16px)}
@@ -44,14 +45,20 @@ h2{font-weight:800;font-size:2.1em;line-height:1.05}
 .acao .ico{width:4.6em;height:4.6em;max-width:92%;object-fit:contain}.acao span{font-weight:800;font-size:1.1em;line-height:1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:.05em .15em}
 .acao.pede{background:var(--sol);box-shadow:0 .35em 0 var(--sol2),0 .35em 0 .3em var(--tinta);animation:chama .9s infinite alternate ease-in-out}
 
-.passos{position:absolute;left:0;right:0;bottom:1.1em;width:max-content;margin:0 auto;display:flex;align-items:center;gap:.45em;padding:.7em .8em;background:var(--creme);border:.3em solid var(--tinta);border-radius:2em;max-width:calc(100% - .6em)}
-.fer{position:relative;flex:0 1 4.1em;aspect-ratio:1;border:0;padding:0;border-radius:50%;background:#f2dcc2;display:grid;place-items:center;touch-action:none}
-.fer .ico{width:82%;height:82%;opacity:.4}
-.fer.vez{background:var(--sol);box-shadow:0 0 0 .27em var(--tinta);flex-basis:5.4em;margin:-.5em .35em;animation:chama .7s infinite alternate ease-in-out}.fer.vez .ico,.fer.ok .ico{opacity:1}
-.fer.namao{animation:none;background:#fff}.fer.namao .ico{opacity:.18}
-.fer.treme{animation:nega .4s}
-.fer.ok{background:#bfe9df}
-.fer.ok::after,.acao.feito::after{content:"";position:absolute;right:-.1em;bottom:-.05em;width:1.35em;height:1.35em;border-radius:50%;background:var(--menta2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.5 3.5L15 6.5' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%}
+.passos{position:absolute;left:0;right:0;bottom:1.4em;width:max-content;max-width:calc(100% - .8em);margin:0 auto;padding:.45em .6em;list-style:none;display:flex;align-items:center;gap:.4em;background:var(--creme);border:.22em solid var(--tinta);border-radius:99em}
+.falta-p{flex:0 1 auto;width:2.6em;height:2.6em;display:flex;align-items:center;justify-content:center;border-radius:99em;background:#f2dcc2;transition:.26s}
+.falta-p .ico{flex:none;width:2.2em;height:2.2em}.falta-p:not(.vez) .ico{opacity:.55}
+.falta-p span{display:none;font-weight:800;font-size:1.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:.7em}
+.falta-p.vez{flex-shrink:0;width:auto;max-width:78vw;height:3.7em;background:var(--sol);box-shadow:0 0 0 .18em var(--tinta);padding-left:.5em;gap:.3em}.falta-p.vez span{display:block}.falta-p.vez .ico{width:3em;height:3em}
+.falta-p.foi{width:0;padding:0;opacity:0;scale:.3;margin-right:-.4em;overflow:hidden}
+.vitoria{position:absolute;inset:1em 1em auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.1em}
+.vitoria h2{font-size:3.7em;color:#fff;-webkit-text-stroke:.16em var(--tinta);paint-order:stroke fill;line-height:1}
+.vitoria p{font-size:1.4em}.vitoria .estrelas{margin:0}.vitoria .estrelas .ico{width:4.6em;height:4.6em}
+.pe-vitoria{position:absolute;inset:auto 1em 1.6em;display:flex;align-items:center;justify-content:center;gap:1.4em;flex-wrap:wrap}
+.rotina{display:flex;gap:.6em;background:var(--creme);border:.3em solid var(--tinta);border-radius:1.8em;padding:.5em .8em}
+.tarefa{position:relative;width:5.6em;display:flex;flex-direction:column;align-items:center;border-radius:1.2em;opacity:.6}.tarefa .ico{width:3.9em;height:3.9em}.tarefa span{font-weight:800;font-size:1.1em;line-height:1.1}
+.tarefa.ok{opacity:1}.tarefa.ok::after{top:-.2em;bottom:auto;width:1.7em;height:1.7em}.tarefa.vez{opacity:1;background:var(--sol);animation:chama .7s infinite alternate ease-in-out}
+.acao.feito::after,.tarefa.ok::after{content:"";position:absolute;right:-.1em;bottom:-.05em;width:1.35em;height:1.35em;border-radius:50%;background:var(--menta2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.5 3.5L15 6.5' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%}
 .acao{position:relative}.acao.feito::after{right:.1em;top:.1em;bottom:auto;width:1.7em;height:1.7em}
 .barra{position:absolute;top:5.55em;left:50%;transform:translateX(-50%);width:min(24em,calc(100% - 13em));height:1.7em;background:var(--creme);border:.28em solid var(--tinta);border-radius:9em;padding:.17em}
 .barra i{display:block;height:100%;min-width:.8em;border-radius:9em;background:var(--menta);transition:width .2s}
@@ -69,12 +76,12 @@ h1{font-weight:800;font-size:6.2em;line-height:.8;color:#fff;-webkit-text-stroke
 .menu p{background:var(--creme);border:.2em solid var(--tinta);border-radius:1em;padding:.3em 1em;font-size:1.3em}
 
 #janela{position:fixed;inset:0;display:none;place-items:center;padding:1em;background:rgba(75,42,53,.45);overflow:auto}
-#janela.on{display:grid}#janela.baixo{background:none;place-items:end center;padding-bottom:1.6em}
+#janela.on{display:grid}
 .card{background:var(--creme);border:.35em solid var(--tinta);border-radius:2.2em;padding:1.5em 2em 1.7em;display:flex;flex-direction:column;align-items:center;gap:.8em;text-align:center;max-width:min(30em,100%);animation:pula2 .35s}
 .card.largo{max-width:min(56em,100%)}
 .card p{font-size:1.3em}.card label{font-weight:800;font-size:1.8em;line-height:1.1}
 .card input{font:800 max(16px,1.8em)/1.2 "Baloo 2",sans-serif;color:var(--tinta);text-align:center;width:100%;border:.15em solid var(--tinta);border-radius:.7em;padding:.25em .5em;background:#fff;user-select:text;-webkit-user-select:text}
-.estrelas{display:flex;margin-top:-3.6em}.estrelas .ico{width:5em;height:5em;animation:gira .5s backwards}
+.estrelas{display:flex}.estrelas .ico{width:5em;height:5em;animation:gira .5s backwards}
 .escolha{position:absolute;inset:0;padding:5.6em 1em 1em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4em}
 .escolha h2{color:#fff;font-size:3em;text-align:center;-webkit-text-stroke:.16em var(--tinta);paint-order:stroke fill}
 .fila{display:flex;flex-wrap:wrap;justify-content:center;gap:1.1em}
@@ -92,10 +99,11 @@ h1{font-weight:800;font-size:6.2em;line-height:.8;color:#fff;-webkit-text-stroke
 .peca.presa>.ico{filter:brightness(.3) sepia(.4);opacity:.35}
 .preco{position:absolute;inset:auto 0 .1em;display:flex;align-items:center;justify-content:center}.preco .ico{width:1.7em;height:1.7em}.preco b{font-size:1.25em;font-weight:800}
 .foto{position:absolute;right:.7em;top:4.7em;font-size:1.35em}
+.pronto{top:8.1em;background:var(--menta);box-shadow:0 .2em 0 var(--menta2),0 .2em 0 .17em var(--tinta);text-shadow:none}
 .polaroid{background:#fff}.polaroid>canvas{width:min(17em,60vw);border-radius:.6em;border:.2em solid var(--tinta);max-height:52vh;object-fit:cover;object-position:bottom}
 
 #veu{position:fixed;inset:0;background:var(--coral);opacity:0;pointer-events:none;transition:opacity .24s}#veu.on{opacity:1;pointer-events:auto}
-@media(orientation:portrait){.menu{inset:6em 1em auto;transform:none;width:auto}h1{font-size:7em}.escolha .pet{width:14em}.receita{width:100%;flex-direction:row;gap:.6em}.receita .ico{width:7.5em;height:7.5em}.receita span{flex:1;text-align:left;font-size:1.6em}.card{font-size:1.15em}.fila{width:100%}.saldo{padding-right:.7em}}
+@media(orientation:portrait){.foto{top:6.1em;right:.4em;font-size:1.2em}.pronto{top:9.4em}.menu{inset:6em 1em auto;transform:none;width:auto}h1{font-size:7em}.escolha .pet{width:14em}.receita{width:100%;flex-direction:row;gap:.6em}.receita .ico{width:7.5em;height:7.5em}.receita span{flex:1;text-align:left;font-size:1.6em}.card{font-size:1.15em}.fila{width:100%}.saldo{padding-right:.7em}}
 @media(max-height:520px){#janela{padding:.4em}.polaroid{flex-direction:row;flex-wrap:wrap;justify-content:center;max-width:46em}.polaroid>canvas{width:auto;max-height:70vh}}
 @keyframes pula{0%{scale:.8}60%{scale:1.06}}
 @keyframes pula2{0%{scale:.7;opacity:0}70%{scale:1.04}}

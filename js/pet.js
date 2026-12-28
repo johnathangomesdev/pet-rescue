@@ -162,7 +162,7 @@ function desenhaPet(g, id, o = {}) {
 }
 /* posição padrão do pet: o maior possível entre a barra de cima e a de baixo */
 function lugarPet(folga = 0) {
-  const s = Math.min((H - TOPO - BASE - 30) / 566, (W - folga) / 470, 1.35), livre = H - TOPO - BASE;
+  const s = Math.min((H - TOPO - base() - 30) / 566, (W - folga) / 470, 1.35), livre = H - TOPO - base();
   return { x: W / 2, y: TOPO + (livre + 566 * s) / 2 - 6, s };
 }
 function olharPara(L) { return { x: lim((Pt.x - L.x) / 300, -1, 1), y: lim((Pt.y - (L.y - 336 * L.s)) / 300, -1, 1) }; }

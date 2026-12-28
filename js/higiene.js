@@ -10,7 +10,7 @@ CENAS.higiene = {
     const f = this.falta(); UI.msg(f ? `Do que ${A.nome} precisa?` : `${A.nome} está com tudo em dia!`); [...this.ac.children].forEach(b => b.classList.toggle('pede', b.dataset.id === f));
   },
   falta() { return ['pulgas', 'ferida', 'dentes', 'olhos', 'orelhas', 'patas'].find(k => A.cuid[k] < 80); }, progresso() { return Object.keys(PARTES).filter(k => A.cuid[k] >= 80).length / 6; }, atualiza() {},
-  dica() { const f = this.falta(); return f && [centroDe(this.ac.querySelector(`[data-id=${f}]`))]; },
+  dica() { const f = this.falta(); return [centroDe(f ? this.ac.querySelector(`[data-id=${f}]`) : $('.topo .redondo'))]; },
   aperta(x, y) { const L = lugarPet(), p = local(L, x, y); if (Math.abs(p.x) < 180 && p.y > -560 && p.y < 20) { coracoes(x, y, 2); Som.voz(PETS[A.id]); } },
   desenha(g) { fundo(g, 'clinica'); const L = lugarPet(); desenhaNo(g, L, { olhar: olharPara(L), camada: camadaSuja(A.id, A.higiene, A.lama), humor: this.falta() ? 'calmo' : 'feliz' }); if (A.cuid.ferida < 80) em(g, L.x + 98 * L.s, L.y - 62 * L.s, L.s * .3, .3, arranhao); }
 };
@@ -26,10 +26,15 @@ function ladrilhoPelo(id) {
 }
 function cobrePelo(g, id, cx0 = 0, cy0 = 0, k = 1) { const t = ladrilhoPelo(id), n = 600 * k; for (let x = -((cx0 % n) + n) % n; x < W; x += n) for (let y = -((cy0 % n) + n) % n; y < H; y += n) g.drawImage(t, x, y, n + 1, n + 1); }
 
+/* cada parte pronta tem uma comemoração curta; a tela de sucesso vem quando a higiene toda acaba */
+function parteFeita(v, k, fala) { A.cuid[k] = 100; A.carinho = Math.min(100, A.carinho + 5); E.estrelas++; salva(); confete(); Som.festa(); UI.msg(fala); v.sai = 1.9; }
+function parteSai(v, dt) { if (!(v.sai > 0)) return; v.sai -= dt; if (v.sai <= 0) CUIDADOS.every(c => A.cuid[c] >= 80) ? sucesso('Higiene completa!', `${A.nome} está com a saúde em dia.`, 3, 'higiene') : irPara('higiene'); }
+
 /* base das cenas de perto: palco de 560×460 no meio da tela */
 class Perto extends Jogo {
-  L() { const s = Math.min((H - TOPO - BASE - 10) / 470, (W - 16) / 560, 1.7); return { x: W / 2, y: (TOPO + H - BASE) / 2 + 4, s }; }
-  acaba() { const k = this.parte; A.cuid[k] = 100; A.carinho = Math.min(100, A.carinho + 5); UI.fim('Muito bem!', this.fala, 1, () => irPara('higiene')); }
+  L() { const s = Math.min((H - TOPO - base() - 10) / 470, (W - 16) / 560, 1.7); return { x: W / 2, y: (TOPO + H - base()) / 2 + 4, s }; }
+  acaba() { parteFeita(this, this.parte, this.fala); }
+  vive(dt) { parteSai(this, dt); }
   catar(o) { return passoCatar(Object.assign({ ferr: 'pinca', pos: i => mundo(this.L(), i), raio: 60 }, o)); }
 }
 /* ---------- DENTES ---------- */
@@ -43,7 +48,7 @@ CENAS.dentes = new class extends Perto {
     this.parte = 'dentes'; this.fala = `O sorriso de ${A.nome} está brilhando!`; const L = () => this.L();
     this.res = [['frango', -78, -76], ['cenoura', 80, 74], ['salsa', 26, -84], ['frango', -62, 84], ['salsa', 134, -92]].map(([t, x, y]) => ({ t, x, y })); this.tar = new Camada(-230, -150, 460, 320, q => { dentes(q, '#000'); q.globalCompositeOperation = 'source-atop'; const r = semente(3); q.fillStyle = 'rgba(231,196,82,.85)'; q.fillRect(-230, -150, 460, 320); for (let i = 0; i < 46; i++) mancha(q, r, -210 + r() * 420, -130 + r() * 280, 10 + r() * 20, r() < .4 ? '#a9a23c' : '#c08f2c'); q.globalCompositeOperation = 'source-over'; }); this.esp = null;
     this.comeca([
-      this.catar({ nome: 'Tirar restos de comida', msg: 'Tire os restos de comida e jogue no lixo!', itens: () => this.res, des: (g, i) => BICHOS[i.t](g, agora), tam: L().s * 1.15 }),
+      this.catar({ nome: 'Tirar restos de comida', msg: 'Tire os restos de comida e jogue no lixo!', itens: () => this.res, des: (g, i) => BICHOS[i.t](g, agora), tam: () => L().s * 1.15 }),
       passoEsfrega({ nome: 'Escovar os dentes', ferr: 'escovadente', msg: 'Escove todos os dentes!', L, cam: () => this.tar, r: 38, f: .42, tam: 1.5, entra: () => { this.esp = new Camada(-230, -150, 460, 340); }, fim: () => { this.tar = null; }, fx: (x, y, n, a, b) => { Som.esfrega(3400); Som.bolha(); if (Math.abs(b.x) > 200 || b.y < -130 || b.y > 150) return; for (let i = 0; i < 2; i++) { const r = rnd(6, 15); eli(this.esp.q, b.x + rnd(-26, 26), b.y + rnd(-24, 24), r, r, 'rgba(255,255,255,.95)', '#bfe9df', 2.5); } } }),
       passoEsfrega({ nome: 'Enxaguar a boca', ferr: 'copo', msg: 'Enxágue a boca com água!', L, cam: () => this.esp, r: 60, f: .4, dy: 30, dx: -4, limite: .04, tam: 1.4, entra: () => this.esp.mede(), fim: () => { this.esp = null; }, fx: (x, y) => { Som.agua(); for (let i = 0; i < 3; i++) part({ x: x + rnd(-20, 20), y: y - 14, vx: rnd(-40, 40), vy: rnd(160, 300), g: 500, v: .35, r: 4, tipo: 'gota', cor: '#8fd6f0' }); } })
     ], 'higiene');
@@ -67,7 +72,7 @@ CENAS.olhos = new class extends Perto {
     this.rem = [[-84, 66], [84, 66], [-192, 58], [192, 58]].map(([x, y]) => ({ x, y, hp: 1 })); this.par = [[-150, -84], [-70, 24], [160, -80], [204, 14]].map(([x, y]) => ({ x, y, r: rnd(-.5, .5) }));
     this.comeca([
       passoPontos({ nome: 'Limpar as remelas', ferr: 'algodao', msg: 'Limpe as remelas com o algodão.', descarta: 'Algodão usado vai para o lixo!', L, pts: () => this.rem, raio: 48, custo: 190, som: () => Som.esfrega(1500) }),
-      this.catar({ nome: 'Tirar os bichinhos dos olhos', msg: 'Tire os bichinhos com cuidado e jogue no lixo!', itens: () => this.par, des: g => BICHOS.minhoca(g, agora), tam: L().s * 1.1 }),
+      this.catar({ nome: 'Tirar os bichinhos dos olhos', msg: 'Tire os bichinhos com cuidado e jogue no lixo!', itens: () => this.par, des: g => BICHOS.minhoca(g, agora), tam: () => L().s * 1.1 }),
       passoGotas({ nome: 'Pingar o colírio', ferr: 'contagotas', msg: 'Pingue 3 gotas de colírio em cada olho.', L, alvos: () => al })
     ], 'higiene');
   }
@@ -93,7 +98,7 @@ CENAS.orelhas = new class extends Perto {
     ], 'higiene');
   }
   desenha(g) {
-    fundo(g, 'clinica'); const L = this.L(), p = PETS[A.id], o = ORE[p.tipo], mexe = Pt.baixo && Mao.tem ? Math.sin(agora * 18) * .012 : Math.sin(agora * 2) * .012;
+    fundo(g, 'clinica'); const L = this.L(), p = PETS[A.id], o = ORE[p.tipo], mexe = Mao.tem && agora - Mao.mexeu < .2 ? Math.sin(agora * 18) * .012 : Math.sin(agora * 2) * .012;
     em(g, L.x, L.y, L.s, mexe, g => {
       pinta(g, o[0], p.tipo === 'gato' ? p.base : p.orelha, p.lin, 8); pinta(g, o[1], p.tipo === 'gato' ? p.orelha : '#f3a9a4', p.lin, 5); g.save(); g.clip(cam(o[1])); eli(g, 0, 130, 92, 120, '#e58a8d'); eli(g, 0, 110, 48, 62, '#a84a5c'); eli(g, 0, 122, 30, 42, '#6d2438'); pinta(g, 'M-70,20 Q-40,-60 0,-104 M66,30 Q50,-40 20,-80', null, '#e58a8d', 9); g.restore();
       if (this.cera) this.cera.desenha(g); espelho(g, () => pinta(g, 'M150,200 L128,96 L112,150 L96,70 L84,150 L70,120 L62,210Z', p.claro, p.somb, 4)); eli(g, 0, 330, 460, 160, p.base, p.lin, 8); eli(g, 0, 380, 420, 160, p.luz);
@@ -114,10 +119,10 @@ CENAS.patas = new class extends Perto {
     this.lama = new Camada(-210, -140, 420, 370, q => { const r = semente(13); for (let i = 0; i < 30; i++) mancha(q, r, -190 + r() * 380, -120 + r() * 330, 20 + r() * 32, r() < .3 ? '#7f7a3a' : '#7d5236', '#573423'); q.globalCompositeOperation = 'destination-in'; q.beginPath(); DEDOS.forEach(([x, y]) => { q.moveTo(x + 54, y); q.ellipse(x, y, 54, 64, 0, 0, TAU); }); q.moveTo(172, 96); q.ellipse(0, 96, 172, 122, 0, 0, TAU); q.fill(); q.globalCompositeOperation = 'source-over'; });
     const v = this; this.comeca([
       passoEsfrega({ nome: 'Lavar a patinha', ferr: 'esponjinha', msg: 'Lave a patinha com a esponja.', L, cam: () => this.lama, r: 46, f: .4, fim: () => { this.lama = null; }, fx: (x, y) => { Som.esfrega(2600); Som.bolha(); if (Math.random() < .5) part({ x: x + rnd(-34, 34), y, vx: rnd(-40, 40), vy: rnd(-90, -30), v: rnd(.6, 1.2), r: rnd(6, 16), tipo: 'bolha' }); } }),
-      { nome: 'Cortar as unhas', ferr: 'cortador', direto: true, tam: 1.3, msg: 'Corte a pontinha de cada unha.', prog: () => v.corte.filter(c => c).length / 4,
+      { nome: 'Cortar as unhas', ferr: 'cortador', tam: 1.3, msg: 'Corte a pontinha de cada unha.', prog: () => v.corte.filter(c => c).length / 4,
         aperta(x, y) { const q = local(L(), x, y); let m = -1, d = 58; v.falta.forEach((f, i) => { const k = dist(f.x, f.y, q.x, q.y); if (!v.corte[i] && k < d) { d = k; m = i; } }); if (m < 0) return; v.corte[m] = 1; Som.corta(); const f = v.falta[m]; v.uni.push({ x: f.x + (m < 2 ? -44 : 44) + (m % 3 ? 0 : 20 * (m ? 1 : -1)), y: f.y + 4, r: rnd(-1, 1) }); if (v.corte.every(c => c)) v.passou(); },
         dica() { const i = v.corte.findIndex(c => !c); return i >= 0 && [mundo(L(), v.falta[i])]; } },
-      this.catar({ nome: 'Juntar as unhas', msg: 'Junte as pontinhas e jogue no lixo!', itens: () => this.uni, des: BICHOS.unha, tam: L().s * 1.1 }),
+      this.catar({ nome: 'Juntar as unhas', msg: 'Junte as pontinhas e jogue no lixo!', itens: () => this.uni, des: BICHOS.unha, tam: () => L().s * 1.1 }),
       passoPontos({ nome: 'Lixar as unhas', ferr: 'lixa', msg: 'Lixe as unhas até ficarem redondinhas.', L, pts: () => { v.lix.forEach((l, i) => { if (l.hp <= 0) v.corte[i] = 2; }); return v.lix; }, raio: 46, custo: 210, som: () => Som.esfrega(4200) })
     ], 'higiene');
   }
@@ -132,9 +137,9 @@ CENAS.ferida = new class extends Perto {
     this.comeca([
       passoEsfrega({ nome: 'Limpar o machucado', ferr: 'gaze', msg: 'Limpe o machucado com a gaze.', descarta: 'Gaze usada vai para o lixo!', L, cam: () => this.terra, r: 48, f: .32, som: () => Som.esfrega(1300) }),
       passoEsfrega({ nome: 'Passar o remédio', ferr: 'pomada', msg: 'Espalhe o remedinho por todo o machucado.', L, cam: () => this.zona, r: 44, f: .4, limite: .1, fx: (x, y, n, a, b) => { if (Som.cada('pom', .14)) Som.tom(rnd(300, 380), .1, .09, 'sine', 220); for (let i = 0; i < 2; i++) { const px = b.x + rnd(-24, 24), py = b.y + rnd(-20, 20); if ((px / 150) ** 2 + (py / 102) ** 2 < 1) eli(this.creme.q, px, py, rnd(10, 20), rnd(8, 15), 'rgba(196,240,206,.85)'); } } }),
-      { nome: 'Fazer o curativo', ferr: 'curativo', direto: true, tam: L().s * 1.45, msg: 'Coloque o curativo em cima e alise para colar.', prog: () => v.posto ? .4 + colar.prog() * .6 : 0, semFerr: () => v.posto,
+      { nome: 'Fazer o curativo', ferr: 'curativo', tam: () => L().s * 1.45, msg: 'Coloque o curativo em cima e alise para colar.', prog: () => v.posto ? .4 + colar.prog() * .6 : 0, semFerr: () => v.posto,
         testa(x, y) { const q = local(L(), x, y); if (!v.posto && dist(q.x, q.y, 0, 0) < 74) { v.posto = true; Som.pop(); const c = L(); brilhos(c.x, c.y, 10, 90); } }, aperta(x, y) { this.testa(x, y); }, move(x, y) { this.testa(x, y); }, usa(...a) { if (v.posto) colar.usa(...a); },
-        dica() { const c = L(); return v.posto ? colar.dica() : [{ x: c.x, y: c.y + 190 * c.s }, { x: c.x, y: c.y }]; } }
+        dica() { return v.posto ? colar.dica() : [L()]; } }
     ], 'higiene');
   }
   desenha(g) {
@@ -146,20 +151,23 @@ CENAS.ferida = new class extends Perto {
 /* ---------- PULGAS: a lupa abre a visão do pelo, as setas movem a câmera ---------- */
 CENAS.pulgas = new class extends Jogo {
   entra() {
-    this.perto = 0; this.cx = this.cy = 0; this.vx = this.vy = 0; this.exam = [[0, -430], [-70, -150], [80, -80]].map(([x, y]) => ({ x, y, hp: 1 })); this.pul = []; this.setas = null; const L = () => lugarPet();
+    this.perto = 0; this.zoom = 0; this.sai = 0; this.cx = this.cy = 0; this.vx = this.vy = 0; this.pul = []; this.setas = null; const v = this;
     this.comeca([
-      passoPontos({ nome: 'Procurar com a lupa', ferr: 'lupa', msg: 'Passe a lupa no pelo para achar as pulgas!', L, pts: () => this.exam, raio: 62, custo: 230 }),
-      passoCatar({ nome: 'Pegar as pulgas', ferr: 'pinca', msg: 'Use as setas, ache as pulgas e jogue no lixo!', entra: () => this.abrePelo(), itens: () => this.pul, pos: i => ({ x: i.x - this.cx, y: i.y - this.cy }), des: g => BICHOS.pulga(g, agora), tam: 1.15, raio: 64, atualiza: dt => this.anda(dt), escapou: i => { i.x = Pt.x + this.cx; i.y = Pt.y + this.cy; i.t = .1; this.cerca(i); },
-        dica: () => { const p = this.passos[1].pego || this.vistas()[0]; if (p) return [this.passos[1].pego ? { x: Pt.x, y: Pt.y } : { x: p.x - this.cx, y: p.y - this.cy }, Lixo.boca()]; const q = this.pul.find(q => !q.foi); if (!q) return null; const dx = q.x - this.cx - W / 2, dy = q.y - this.cy - H / 2, podeX = dx > 0 ? this.cx < this.mw - 1 : this.cx > 1, podeY = dy > 0 ? this.cy < this.mh - 1 : this.cy > 1, k = (podeX && Math.abs(dx) / W > Math.abs(dy) / H) || !podeY ? (dx > 0 ? 'dir' : 'esq') : (dy > 0 ? 'baixo' : 'cima'); return [centroDe(this.setas.querySelector(`[data-d=${k}]`))]; } })
+      { nome: 'Olhar de perto', ferr: 'lupa', espera: .05, msg: `Clique em ${A.nome} com a lupa!`, prog: () => v.zoom,
+        aperta(x, y) { const p = local(lugarPet(), x, y); if (!v.zoom && Math.abs(p.x) < 200 && p.y > -580 && p.y < 30) { v.zoom = .01; v.zx = x; v.zy = y; Som.tom(300, .5, .16, 'sine', 900); } }, semFerr: () => v.zoom > 0,
+        atualiza(dt) { if (v.zoom) { v.zoom += dt * 1.5; if (v.zoom >= 1) v.passou(); } }, dica() { const L = lugarPet(); return v.zoom ? null : [{ x: L.x, y: L.y - 170 * L.s }]; } },
+      passoCatar({ nome: 'Pegar as pulgas', ferr: 'pinca', msg: 'Use as setas, ache as pulgas e jogue no lixo!', entra: () => this.abrePelo(), itens: () => this.pul, pos: i => ({ x: i.x - this.cx, y: i.y - this.cy }), des: g => BICHOS.pulga(g, agora), tam: 1.15, raio: 64, atualiza: dt => this.anda(dt),
+        dica: () => { if (this.passos[1].pego) return [Lixo.boca()]; const p = this.vistas()[0]; if (p) return [{ x: p.x - this.cx, y: p.y - this.cy }]; const q = this.pul.find(q => !q.foi); if (!q) return null; const dx = q.x - this.cx - W / 2, dy = q.y - this.cy - H / 2, podeX = dx > 0 ? this.cx < this.mw - 1 : this.cx > 1, podeY = dy > 0 ? this.cy < this.mh - 1 : this.cy > 1, k = (podeX && Math.abs(dx) / W > Math.abs(dy) / H) || !podeY ? (dx > 0 ? 'dir' : 'esq') : (dy > 0 ? 'baixo' : 'cima'); return [centroDe(this.setas.querySelector(`[data-d=${k}]`))]; } })
     ], 'higiene');
   }
+  vive(dt) { parteSai(this, dt); }
   /* o que conta como visível: fora das barras e das setas */
   vistas() { const m = TOPO / 118; return this.pul.filter(q => !q.foi && q.x - this.cx > 96 * m && q.x - this.cx < W - 96 * m && q.y - this.cy > TOPO + 84 * m && q.y - this.cy < H - BASE - 74 * m); }
   /* as pulgas ficam sempre onde a câmera alcança, longe das setas e da lixeira */
   cerca(q) { const m = TOPO / 118; q.x = lim(q.x, 106 * m, W + this.mw - 200 * m); q.y = lim(q.y, TOPO + 96 * m, H + this.mh - BASE - 86 * m); return q; }
   get mw() { return W * 1.1; } get mh() { return H * .9; }
   abrePelo() {
-    this.perto = 1; this.cx = this.mw / 2; this.cy = this.mh / 2; const a = [100, W + this.mw - 200], b = [TOPO + 90, H + this.mh - BASE - 90];
+    this.perto = 1; Banca.monta(['pinca'], true); this.cx = this.mw / 2; this.cy = this.mh / 2; const a = [100, W + this.mw - 200], b = [TOPO + 90, H + this.mh - BASE - 90];
     this.pul = Array.from({ length: 8 }, (_, i) => this.cerca({ x: mix(a[0], a[1], ((i % 4) + rnd(.2, .8)) / 4), y: mix(b[0], b[1], ((i / 4 | 0) + rnd(.15, .85)) / 2), t: rnd(1, 4), ax: 0, ay: 0 }));
     const s = this.setas = el('div', 'setas'); [['cima', 0, -1, 0], ['dir', 1, 0, 90], ['baixo', 0, 1, 180], ['esq', -1, 0, 270]].forEach(([d, x, y, r]) => { const b = el('button', 'seta ' + d); b.type = 'button'; b.dataset.d = d; b.setAttribute('aria-label', 'Mover para ' + { cima: 'cima', dir: 'a direita', baixo: 'baixo', esq: 'a esquerda' }[d]); const ic = icone(g => { g.rotate(r * Math.PI / 180); pinta(g, 'M0,-24 L24,4 L9,4 L9,24 L-9,24 L-9,4 L-24,4Z', '#fff', TINTA, 5); }, 36, .9); b.append(ic);
       const vai = e => { e.preventDefault(); Som.liga(); Som.clique(); this.vx = x; this.vy = y; this.imp = .22; this.seg = true; Pt.parado = 0; Pt.travado = 0; }, para = () => { this.seg = false; }; b.addEventListener('pointerdown', vai); ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => b.addEventListener(n, para)); b.addEventListener('click', e => { if (!e.detail) { vai(e); this.seg = false; } }); s.append(b); }); UI.cam.append(s);
@@ -169,14 +177,16 @@ CENAS.pulgas = new class extends Jogo {
     if (this.seg || this.imp > 0) { this.imp -= dt; this.cx = lim(this.cx + this.vx * 520 * dt, 0, this.mw); this.cy = lim(this.cy + this.vy * 520 * dt, 0, this.mh); }
     for (const q of this.pul) if (!q.foi && !q.mao) { q.t -= dt; if (q.t <= 0) { const a = rnd(TAU); q.t = rnd(1.6, 3.6); q.ax = Math.cos(a) * 60; q.ay = Math.sin(a) * 50; q.p = .3; } if (q.p > 0) { q.p -= dt; q.x += q.ax * dt * 3; q.y += q.ay * dt * 3; this.cerca(q); } q.r = Math.atan2(q.ay, q.ax) + 1.57; }
   }
-  acaba() { A.cuid.pulgas = 100; if (this.setas) this.setas.remove(); UI.fim('Adeus, pulgas!', `${A.nome} parou de se coçar.`, 2, () => irPara('higiene')); }
+  acaba() { if (this.setas) this.setas.remove(); parteFeita(this, 'pulgas', `Adeus, pulgas! ${A.nome} parou de se coçar.`); }
   desenha(g) {
     if (this.perto) {
       cobrePelo(g, A.id, this.cx, this.cy); this.passos[1].solto(g); const p = PETS[A.id], r = semente(33); g.globalAlpha = .9; for (let i = 0; i < 46; i++) { const x = r() * (W + this.mw) - this.cx, y = r() * (H + this.mh) - this.cy; if (x < -60 || x > W + 60 || y < -60 || y > H + 60) { continue; } for (let j = -3; j < 4; j++) { const d = new Path2D(`M${x + j * 9},${y - 26 + Math.abs(j) * 4} Q${x + j * 12},${y + 8} ${x + j * 15 + 8},${y + 34 - Math.abs(j) * 6}`); pinta(g, d, null, (i + j) % 2 ? p.somb : p.luz, 9); } } g.globalAlpha = 1;
       const v = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .42, W / 2, H / 2, Math.max(W, H) * .62); v.addColorStop(0, 'rgba(75,42,53,0)'); v.addColorStop(1, 'rgba(75,42,53,.6)'); g.fillStyle = v; g.fillRect(0, 0, W, H); return this.desenhaFerr(g, 1.3);
     }
     fundo(g, 'clinica'); const L = lugarPet(); L.r = Math.sin(agora * 26) * .012; desenhaNo(g, L, { roupa: {}, humor: 'triste', olhar: olharPara(L) });
-    if (Mao.tem) { const f = pontoFerr(); g.save(); g.beginPath(); g.arc(f.x, f.y, 78, 0, TAU); g.clip(); const l = local(L, f.x, f.y); if (silAlfa(l.x, l.y)) { g.drawImage(ladrilhoPelo(A.id), f.x - 300 - (l.x % 150), f.y - 300 - (l.y % 150), 600, 600); em(g, f.x + Math.sin(agora * 2) * 26, f.y + Math.cos(agora * 1.4) * 18, 1.1, agora, g => BICHOS.pulga(g, agora)); } g.restore(); }
+    const lente = (x, y, r) => { g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); cobrePelo(g, A.id, 0, 0); em(g, x + Math.sin(agora * 2) * 26, y + Math.cos(agora * 1.4) * 18, 1.1, agora, g => BICHOS.pulga(g, agora)); g.restore(); };
+    if (this.zoom) { const z = Math.min(1, this.zoom), k = 1.4 + z * z * Math.hypot(W, H) / 52, x = mix(this.zx, W / 2, z), y = mix(this.zy, H / 2, z); Banca.desenha(g); lente(x, y, 56 * k); return em(g, x, y, k, 0, FERR.lupa); }
+    if (Mao.tem) { const f = pontoFerr(), p = local(L, f.x, f.y); if (silAlfa(p.x, p.y)) lente(f.x, f.y, 78); }
     this.desenhaFerr(g, 1.4);
   }
 };

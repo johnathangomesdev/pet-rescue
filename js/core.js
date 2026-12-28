@@ -65,11 +65,12 @@ function ajusta() {
 let _fundos = {};
 function limpaFundos() { _fundos = {}; }
 function fundo(g, nome) {
-  if (!_fundos[nome]) {
+  const ch = nome + Banca.alto + '|' + Banca.larg; // a estante muda o enquadramento
+  if (!_fundos[ch]) {
     const k = ESC * DPR, c = novaTela(W * k, H * k), q = c.getContext('2d');
-    q.scale(k, k); FUNDOS[nome](q); _fundos[nome] = c;
+    q.scale(k, k); FUNDOS[nome](q); _fundos[ch] = c;
   }
-  g.drawImage(_fundos[nome], 0, 0, W, H);
+  g.drawImage(_fundos[ch], 0, 0, W, H);
 }
 
 /* ---------- ponteiro ---------- */
@@ -78,25 +79,22 @@ function posPt(e) {
   Pt.ax = Pt.x; Pt.ay = Pt.y; Pt.x = e.clientX / ESC; Pt.y = e.clientY / ESC;
   Pt.toque = e.pointerType !== 'mouse'; Pt.visto = true;
 }
-/* também usado pela bandeja: pegar a ferramenta e já sair arrastando */
-function apertaPt(e) {
-  if (Pt.baixo) return false;
-  Som.liga(); posPt(e); Pt.ax = Pt.x; Pt.ay = Pt.y; Pt.baixo = true; Pt.id = e.pointerId; Pt.parado = 0; Mao.x = Pt.x; Mao.y = Pt.y;
-  try { cv.setPointerCapture(e.pointerId); } catch (_) {} return true;
-}
+/* a ferramenta e o que ela pegou ficam presos na mão: com o mouse basta mover, sem segurar o botão;
+   no toque dá para arrastar ou só tocar no destino, que a ferramenta desliza até lá */
+const ativo = () => Pt.baixo || Mao.vai || (Mao.tem && !Pt.toque);
 cv.addEventListener('pointerdown', e => {
-  if (!apertaPt(e)) return;
-  if (cena && cena.aperta && !UI.aberto) cena.aperta(Pt.x, Pt.y);
+  if (!cena || Pt.baixo) return; Som.liga(); posPt(e); Pt.ax = Pt.x; Pt.ay = Pt.y; Pt.baixo = true; Pt.id = e.pointerId; Pt.parado = 0;
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  if (UI.aberto || !cena) return; if (Pt.toque && Mao.tem && dist(Mao.x, Mao.y, Pt.x, Pt.y) > 30) { Mao.vai = { x: Pt.x, y: Pt.y }; return; }
+  Mao.poe(Pt.x, Pt.y); if (cena.aperta) cena.aperta(Pt.x, Pt.y);
 });
 cv.addEventListener('pointermove', e => {
-  if (Pt.baixo && e.pointerId !== Pt.id) return;
-  posPt(e); if (Pt.baixo) { Pt.parado = 0; Mao.x = Pt.x; Mao.y = Pt.y; }
+  if (!cena || (Pt.baixo && e.pointerId !== Pt.id)) return; posPt(e); if (ativo()) Pt.parado = 0;
+  if (Mao.vai) { Mao.vai.x = Pt.x; Mao.vai.y = Pt.y; return; }
+  if (Pt.baixo || !Pt.toque) Mao.poe(Pt.x, Pt.y);
   if (cena && cena.move && !UI.aberto) cena.move(Pt.x, Pt.y);
 });
-function soltaPt(e) {
-  if (!Pt.baixo || e.pointerId !== Pt.id) return;
-  Pt.baixo = false; Mao.x = Pt.x; Mao.y = Pt.y; if (cena && cena.solta) cena.solta(Pt.x, Pt.y);
-}
+function soltaPt(e) { if (!Pt.baixo || e.pointerId !== Pt.id) return; Pt.baixo = false; if (cena && cena.solta) cena.solta(Pt.x, Pt.y); }
 cv.addEventListener('pointerup', soltaPt); cv.addEventListener('pointercancel', soltaPt);
 
 /* ---------- partículas ---------- */
@@ -190,7 +188,7 @@ const CHAVE = 'meu_resgatinho_v1'; // a chave não muda: saves antigos (um pet s
 /* E = a casa toda; A = o pet que está sendo cuidado agora */
 const CUIDADOS = ['dentes', 'olhos', 'orelhas', 'patas', 'ferida', 'pulgas'];
 const novoEstado = () => ({ v: 2, pets: [], sel: 0, dia: 1, estrelas: 0, chao: [] });
-const novoPet = (id, nome) => ({ id, nome, fome: 25, higiene: 5, carinho: 35, lama: true, roupa: {}, vai: 0, cuid: { dentes: 15, olhos: 10, orelhas: 15, patas: 15, ferida: 0, pulgas: 0 } });
+const novoPet = (id, nome) => ({ id, nome, fome: 25, higiene: 5, carinho: 35, lama: true, roupa: {}, vai: 0, rot: {}, cuid: { dentes: 15, olhos: 10, orelhas: 15, patas: 15, ferida: 0, pulgas: 0 } });
 let E = novoEstado(), A = null;
 function salva() { if (!E.pets.length) return; E.sel = Math.max(0, E.pets.indexOf(A)); try { localStorage.setItem(CHAVE, JSON.stringify(E)); } catch (_) {} }
 function carrega() {
@@ -206,12 +204,20 @@ function carrega() {
   } catch (_) { return false; }
 }
 
+/* a rotina do dia de cada pet, na ordem em que o dedo mostra */
+const ROTINA = { banho: 'Banho', comida: 'Comida', higiene: 'Higiene', vestir: 'Roupa' };
+function feito(a, k) {
+  if (k === 'banho') return !a.lama && a.higiene >= 35 && (!!a.rot.banho || a.higiene > 85); if (k === 'comida') return a.fome >= 40 && (!!a.rot.comida || a.fome > 88);
+  return k === 'higiene' ? CUIDADOS.every(c => a.cuid[c] >= 80) : !!a.rot.vestir || Object.keys(SLOTS).every(s => a.roupa[s]);
+}
+const proximo = a => Object.keys(ROTINA).find(k => !feito(a, k)) || '';
+
 /* ---------- cenas ---------- */
 const CENAS = {}; let cena = null, trocando = false;
 function irPara(nome, dado) {
   if (trocando) return; trocando = true; const v = $('#veu'); v.classList.add('on');
   setTimeout(() => {
-    UI.limpa(); parts = []; Mao.larga(); Pt.travado = 0; Pt.parado = 0; Pt.baixo = false; cena = CENAS[nome]; cena.nome = nome;
+    UI.limpa(); parts = []; Mao.larga(); Banca.on = false; Pt.travado = 0; Pt.parado = 0; Pt.baixo = false; cena = CENAS[nome]; cena.nome = nome;
     document.body.dataset.cena = nome; cena.entra(dado); salva();
     trocando = false; v.classList.remove('on');
   }, cena ? 260 : 0);
@@ -219,15 +225,19 @@ function irPara(nome, dado) {
 
 /* dedo que mostra o que fazer: quando a criança para, ou quando esfrega há tempo sem avançar
    (ficou faltando uma parte). Um círculo pulsa no lugar exato. */
-function maoDica(g) {
+const dedoCv = $('#dedo'), dedoG = dedoCv.getContext('2d'); let sujoDedo = null; // por cima dos botões
+function maoDica() {
+  const g = dedoG; if (dedoCv.width !== cv.width || dedoCv.height !== cv.height) { dedoCv.width = cv.width; dedoCv.height = cv.height; }
+  g.setTransform(ESC * DPR, 0, 0, ESC * DPR, 0, 0); if (sujoDedo) { g.clearRect(...sujoDedo); sujoDedo = null; }
   if (!cena || !cena.dica || UI.aberto || trocando) return; const preso = Pt.travado > 6;
-  if (!preso && (Pt.baixo || Pt.parado < 1.8)) return;
+  if (!preso && (Pt.baixo || Mao.vai || Pt.parado < 1.8)) return;
   const c = cena.dica(); if (!c || !c.length) return;
   const T = 1.7, tp = Math.max(Pt.parado - 1.8, Pt.travado - 6), k = (tp % T) / T, z = c[0];
   g.globalAlpha = .9 * (1 - k); eli(g, z.x, z.y, 26 + k * 34, 26 + k * 34, null, '#fff', 9); eli(g, z.x, z.y, 26 + k * 34, 26 + k * 34, null, '#ff7059', 5); g.globalAlpha = 1; let x, y;
   if (c.esfrega) { x = c[0].x + Math.sin(k * TAU * 2) * 45; y = c[0].y + Math.sin(k * TAU) * 22; }
   else if (c.length === 1) { x = c[0].x; y = c[0].y - Math.abs(Math.sin(k * Math.PI * 2)) * 22; }
   else { const q = lim(k * 1.3, 0, 1) * (c.length - 1), i = Math.min(c.length - 2, q | 0), f = q - i; x = mix(c[i].x, c[i + 1].x, f); y = mix(c[i].y, c[i + 1].y, f); }
+  const mx = Math.min(x, z.x) - 90, my = Math.min(y, z.y) - 90; sujoDedo = [mx, my, Math.max(x, z.x) + 100 - mx, Math.max(y, z.y) + 150 - my];
   g.globalAlpha = Math.min(1, tp * 3);
   em(g, x, y, .95, -.25, g => {
     pinta(g, 'M-10,4 C-10,-10 10,-10 10,4 L10,42 C20,36 30,40 31,50 C42,48 48,56 47,68 L43,100 C40,118 28,124 12,124 C-8,124 -16,114 -24,100 L-40,72 C-46,60 -32,52 -24,62 L-10,78Z', '#ffe0c4', TINTA, 5);
@@ -241,6 +251,7 @@ function quadro(t) {
   const dt = lim((t - ultT) / 1000 || 0, 0, .05); ultT = t; agora += dt; Pt.parado += dt;
   tela.setTransform(ESC * DPR, 0, 0, ESC * DPR, 0, 0);
   if (cena && cena.progresso) { const p = lim(cena.progresso() || 0, 0, 1); if (Math.abs(p - (Pt.prog || 0)) > .004) { Pt.travado = 0; Pt.prog = p; } else if (!UI.aberto) Pt.travado += dt; UI.barra(p); }
-  if (cena) { if (!UI.aberto || cena.sempre) cena.atualiza(dt); atualizaParts(dt); cena.desenha(tela); desenhaParts(tela); maoDica(tela); }
+  if (cena && !UI.aberto) Mao.desliza(dt);
+  if (cena) { if (!UI.aberto || cena.sempre) cena.atualiza(dt); atualizaParts(dt); cena.desenha(tela); desenhaParts(tela); maoDica(); }
   Som.musica(); requestAnimationFrame(quadro);
 }

@@ -44,20 +44,22 @@ function chuva(dt) { for (let i = 0; i < 3; i++) part({ x: rnd(-60, W + 60), y: 
 /* ================= RESGATE: ganhar a confiança com carinho ================= */
 CENAS.resgate = {
   progresso() { return this.k; },
-  entra(novo) { A = novo; this.k = 0; this.fim = 0; UI.msg(`${A.nome} está com medo. Faça carinho bem devagar.`); const t = el('div', 'topo'); t.append(el('i'), UI.btSom()); UI.cam.append(t); Som.voz(PETS[A.id], true); },
+  entra(novo) { A = novo; this.k = 0; this.fim = 0; this.afago = false; UI.msg(`${A.nome} está com medo. Faça carinho bem devagar.`); const t = el('div', 'topo'); t.append(el('i'), UI.btSom()); UI.cam.append(t); Som.voz(PETS[A.id], true); },
   lugar() { const s = Math.min(1.1, (H * .66) / 560, W / 520); return { x: W / 2, y: H * .9 - 40 * s, s }; },
   atualiza(dt) { chuva(dt); if (this.fim) { this.fim += dt; if (this.fim > 2.4 && !trocando) { E.pets.push(A); irPara('banho', { chegou: true }); } } },
+  aperta(x, y) { const p = local(this.lugar(), x, y); if (this.fim || Math.abs(p.x) > 190 || p.y < -560 || p.y > 0) return; this.afago = true; this.k += .05; coracoes(x, y, 1); Som.plim(); this.confia(); },
+  confia() { if (this.k < 1 || this.fim) return; this.fim = .01; UI.msg(`${A.nome} confia em você! Vamos para casa tomar banho.`); coracoes(W / 2, H * .5, 16); Som.festa(); Som.voz(PETS[A.id]); },
   move(x, y) {
-    if (!Pt.baixo || this.fim) return; const p = local(this.lugar(), x, y), d = Math.min(40, dist(Pt.ax, Pt.ay, x, y));
+    if (!(Pt.baixo || (this.afago && !Pt.toque)) || this.fim) return; Pt.parado = 0; const p = local(this.lugar(), x, y), d = Math.min(40, dist(Pt.ax, Pt.ay, x, y));
     if (Math.abs(p.x) < 190 && p.y > -560 && p.y < 0) { this.k += d / 2600; if (Som.cada('car', .28)) { coracoes(x, y, 1); Som.plim(); } }
-    if (this.k >= 1) { this.fim = .01; UI.msg(`${A.nome} confia em você! Vamos para casa tomar banho.`); coracoes(W / 2, H * .5, 16); Som.festa(); Som.voz(PETS[A.id]); }
+    this.confia();
   },
   dica() { const L = this.lugar(); return Object.assign([{ x: L.x, y: L.y - 410 * L.s }], { esfrega: 1 }); },
   desenha(g) {
     fundo(g, 'rua'); const L = this.lugar(), s = L.s, tr = this.k < .6 ? Math.sin(agora * 38) * 2.2 * (1 - this.k) : 0;
     eli(g, L.x, L.y + 36 * s, 260 * s, 30 * s, 'rgba(30,34,66,.4)');
     em(g, L.x, L.y, s, 0, g => { pinta(g, 'M-196,-170 L196,-170 L196,40 L-196,40Z', '#8d5a3b', TINTA, 6); pinta(g, 'M-196,-170 L-262,-214 L-250,-128 L-196,-92Z M196,-170 L262,-214 L250,-128 L196,-92Z', '#dba066', TINTA, 6); });
-    const feliz = this.k >= 1; em(g, L.x + tr, L.y + (1 - this.k) * 44 * s, s, 0, g => desenhaPet(g, A.id, { t: agora, humor: feliz ? 'feliz' : this.k > .55 ? 'calmo' : 'triste', fecha: Pt.baixo && this.k > .35 && !feliz, camada: camadaSuja(A.id, 0, true), sujo: 1, olhar: olharPara(L), feliz, semSombra: true }));
+    const feliz = this.k >= 1; em(g, L.x + tr, L.y + (1 - this.k) * 44 * s, s, 0, g => desenhaPet(g, A.id, { t: agora, humor: feliz ? 'feliz' : this.k > .55 ? 'calmo' : 'triste', fecha: this.afago && this.k > .35 && !feliz, camada: camadaSuja(A.id, 0, true), sujo: 1, olhar: olharPara(L), feliz, semSombra: true }));
     em(g, L.x, L.y, s, 0, g => { pinta(g, 'M-206,-104 L206,-104 L192,50 L-192,50Z', '#e0a76c', TINTA, 6); pinta(g, 'M-206,-104 L206,-104 L203,-78 L-203,-78Z', '#c98a4b'); pinta(g, 'M-28,-104 L28,-104 L27,50 L-27,50Z', '#efc796', '#c98a4b', 3); em(g, 118, 0, 1.5, -.1, g => { g.fillStyle = '#8d5a3b'; pata(g); }); });
   }
 };
