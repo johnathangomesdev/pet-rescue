@@ -99,17 +99,18 @@ h1{font-weight:800;font-size:6.2em;line-height:.8;color:#fff;-webkit-text-stroke
 .preco{position:absolute;inset:auto 0 .1em;display:flex;align-items:center;justify-content:center}.preco .ico{width:1.7em;height:1.7em}.preco b{font-size:1.25em;font-weight:800}
 .vaimercado{background:var(--menta)}
 .loja{position:absolute;left:50%;top:7.6em;bottom:14.5em;transform:translateX(-50%);width:min(60em,calc(100% - 1.4em));pointer-events:auto;background:#c98a4b;border:.3em solid var(--tinta);border-radius:1.8em;padding:.5em .7em .7em;display:flex;flex-direction:column}
-.loja .abas{margin-top:-1.6em}.loja .aba{font-size:1.5em}
+.loja .abas{margin-top:-1.6em}.loja .abas{flex-wrap:wrap}.loja .aba{font-size:1.5em}.produto.usa{background:var(--sol)}
+.prateleira:is(.cama,.tapete,.vaso,.quadro){grid-template-columns:repeat(4,1fr)}.prateleira:is(.cama,.tapete,.vaso,.quadro) .ico{width:9em;height:9em}
 .prateleira{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;background:#f3cf9f;border:.2em solid var(--tinta);border-radius:1.2em;padding:.7em;display:grid;grid-template-columns:repeat(auto-fill,minmax(8.4em,1fr));grid-auto-rows:max-content;align-content:safe center;gap:.6em;touch-action:pan-y}
-.prateleira.comidas{grid-template-columns:repeat(3,1fr)}.prateleira p{grid-column:1/-1;font-size:1.5em;text-align:center}
+.prateleira.comida{grid-template-columns:repeat(3,1fr)}.prateleira p{grid-column:1/-1;font-size:1.5em;text-align:center}
 .produto{position:relative;background:var(--creme);border-radius:1.2em;border-width:.22em;padding:.2em .2em .3em;display:flex;flex-direction:column;align-items:center}
-.produto .ico{width:6em;height:6em}.comidas .produto>.ico{width:8em;height:8em;margin:-.8em 0 -1em}.produto span{font-weight:800;font-size:1.05em;line-height:1.1}.comidas .produto>span{font-size:1.25em}
-.produto .preco{position:static;margin-top:auto}.produto .preco .ico{width:1.8em;height:1.8em}.produto.caro .preco{opacity:.45}.produto.caro>.ico{opacity:.55}
+.produto .ico{width:6em;height:6em}.comida .produto>.ico{width:8em;height:8em;margin:-.8em 0 -1em}.produto span{font-weight:800;font-size:1.05em;line-height:1.1}.comida .produto>span{font-size:1.25em}
+.produto .preco{position:static;margin-top:auto}.prateleira .produto .preco .ico{width:1.8em;height:1.8em}.produto.caro .preco{opacity:.45}.produto.caro>.ico{opacity:.55}
 .produto .qtd{position:absolute;right:.35em;top:.25em;background:var(--sol);border:.13em solid var(--tinta);border-radius:9em;padding:.05em .4em}
 .pagar{position:absolute;right:.7em;bottom:1.6em;background:var(--menta);box-shadow:0 .2em 0 var(--menta2),0 .2em 0 .17em var(--tinta);text-shadow:none}
 .bolso{position:absolute;right:.9em;bottom:6.6em}
-@media(orientation:landscape){.loja{width:min(74em,calc(100% - 1.4em));bottom:13em}.prateleira.comidas{grid-template-columns:repeat(6,1fr)}.produto .ico{width:5em;height:5em}.prateleira{padding:.5em;gap:.5em}}
-@media(orientation:portrait){.acoes{gap:.4em}.acao span{font-size:1em}}
+@media(orientation:landscape){.loja{width:min(74em,calc(100% - 1.4em));bottom:13em}.prateleira.comida{grid-template-columns:repeat(6,1fr)}.produto .ico{width:5em;height:5em}.prateleira{padding:.5em;gap:.5em}}
+@media(orientation:portrait){.loja .aba{font-size:1.35em}.loja .prateleira:is(.cama,.tapete,.vaso,.quadro){grid-template-columns:repeat(2,1fr)}.acoes{gap:.4em}.acao span{font-size:1em}}
 .irmercado{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .foto{position:absolute;right:.7em;top:4.7em;font-size:1.35em}
 .pronto{top:8.1em;background:var(--menta);box-shadow:0 .2em 0 var(--menta2),0 .2em 0 .17em var(--tinta);text-shadow:none}

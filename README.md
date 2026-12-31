@@ -16,7 +16,7 @@ HTML5 + CSS + JavaScript puro + Canvas 2D, sem bibliotecas e sem build. Abra `in
 5. **Cozinha:** abra a geladeira, escolha uma carne e um legume, corte, ponha na panela com a escumadeira, mexa e ponha a tigela na frente do pet: ele come sozinho.
 6. **Faxina:** a casa vai ficando suja com o tempo: cocô, xixi, lixinhos, pegadas e teias. No chão, primeiro o produto e depois o pano.
 7. **Armário:** chapéu, roupa, acessório, coleira e brinquedo. Peças novas são compradas no mercado.
-8. **Mercado:** gaste as estrelas em comida para a geladeira e em roupas. Quando a comida acaba, é preciso ir lá.
+8. **Mercado:** gaste as estrelas em comida para a geladeira, roupas, brinquedos, camas, tapetes, vasos e quadros. O que já foi comprado pode ser trocado de graça. Quando a comida acaba, é preciso ir lá.
 9. **Dormir:** passa o dia; todo mundo acorda precisando de cuidados.
 
 A ordem do dia é banho, comida, higiene e roupa. No fim de cada uma aparece uma tela de sucesso, e depois o dedo mostra a próxima.

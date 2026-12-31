@@ -5,4 +5,4 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { sal
 /* no Safari o pointerdown não libera o som; soltar o dedo libera. Em captura, vale para tela e botões */
 ['pointerup', 'touchend', 'click', 'keydown'].forEach(n => addEventListener(n, () => Som.liga(), { capture: true, passive: true })); addEventListener('pageshow', () => Som.volta());
 addEventListener('pagehide', salva);
-ajusta(); irPara('inicio'); requestAnimationFrame(quadro);
+E = novoEstado(); ajusta(); irPara('inicio'); requestAnimationFrame(quadro);

@@ -103,7 +103,7 @@ CENAS.casa = {
   desenha(g) {
     fundo(g, 'lar'); const noite = this.noite ? lim(Math.min(this.noite, 6 - this.noite) * 1.1, 0, 1) : 0, l = [];
     E.chao.forEach(c => { const p = lugarSujeira(c); l.push([c.t === 'coco' || c.t === 'lixo' ? p.y : -1, () => em(g, p.x, p.y, .62, 0, g => desenhaSujeira(g, c))]); });
-    const b = pontoSala(this.bola.x, this.bola.y); l.push([b.y, () => { g.globalAlpha = .2; eli(g, b.x, b.y, 24, 7, '#3d1c28'); g.globalAlpha = 1; desBola(g, b.x, b.y - 22 - this.bola.z * .5, 25, this.bola.rot); }]);
+    const b = pontoSala(this.bola.x, this.bola.y); l.push([b.y, () => { g.globalAlpha = .2; eli(g, b.x, b.y, 24, 7, '#3d1c28'); g.globalAlpha = 1; em(g, b.x, b.y - 22 - this.bola.z * .5, 25 / 36, this.bola.rot, g => emCasa('bola').des(g)); }]);
     this.vivos.forEach(v => { if (v !== this.sel) l.push([this.onde(v).y, () => this.pet(g, v)]); }); l.sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
     if (this.zoom > .02) { g.globalAlpha = this.zoom * .32; g.fillStyle = '#4b2a35'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
     if (this.sel) this.pet(g, this.sel); if (!noite) this.vivos.forEach(v => { const eu = v === this.sel, n = proximo(v.a), q = eu ? (n === 'higiene' && v.a.cuid.pulgas < 40 ? 'pulgas' : n || quer(v.a)) : quer(v.a); if (q && (!this.sel || eu)) this.balao(g, v, q); });

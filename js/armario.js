@@ -14,7 +14,7 @@ CENAS.armario = {
   },
   lista() {
     [...this.abas.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.s === this.aba)); this.l.replaceChildren();
-    for (const id in ROUPAS) { const r = ROUPAS[id]; if (r.slot !== this.aba) continue; const tem = tenho(id);
+    for (const id in ROUPAS) { const r = ROUPAS[id]; if (r.slot !== this.aba) continue; const tem = tenho(id); if (!tem && this.aba === 'brinquedo') continue;
       const b = el('button', 'peca' + (A.roupa[r.slot] === id ? ' usa' : '') + (tem ? '' : ' presa')); b.type = 'button'; b.dataset.id = id; b.append(icoRoupa(id)); b.setAttribute('aria-label', tem ? r.nome : `${r.nome}: à venda no mercado por ${r.est} estrelas`); b.title = r.nome; b.setAttribute('aria-pressed', A.roupa[r.slot] === id);
       if (!tem) b.append(el('span', 'preco', '', [IC.estrela(), el('b', '', String(r.est))]));
       let ini = null; b.addEventListener('pointerdown', e => { Som.liga(); if (tem) { ini = [e.clientX, e.clientY]; b.setPointerCapture(e.pointerId); } });
@@ -22,7 +22,7 @@ CENAS.armario = {
       const fim = e => { const f = this.fantasma; this.fantasma = null; if (f && ini) { ini = null; this.arrastou = agora; const L = lugarPet(); if (e.type === 'pointerup' && Math.abs(f.x - L.x) < 230 * L.s && f.y < H - BASE * .8) this.veste(id, true); } ini = null; };
       b.addEventListener('pointerup', fim); b.addEventListener('pointercancel', fim);
       b.addEventListener('click', () => { if (agora - (this.arrastou || -9) < .25) return; if (!tem) { Som.tom(200, .15, .15, 'triangle', 150); return UI.aviso(`${r.nome}: compre no mercado por ${r.est} estrelas!`); } this.veste(id); }); this.l.append(b); }
-    if (Object.keys(ROUPAS).some(id => !tenho(id))) this.l.append(botao('peca vaimercado', '', () => irPara('mercado', { volta: 'armario', aba: 'roupa' }), IC.mercado(), 'Ir ao mercado comprar roupa'));
+    if (Object.keys(ROUPAS).some(id => !tenho(id))) this.l.append(botao('peca vaimercado', '', () => irPara('mercado', { volta: 'armario', aba: this.aba === 'brinquedo' ? 'brinquedo' : 'roupa' }), IC.mercado(), 'Ir ao mercado comprar roupa'));
   },
   veste(id, sempre) { const s = ROUPAS[id].slot, L = lugarPet(); if (A.roupa[s] === id && !sempre) { delete A.roupa[s]; Som.pop(); } else { A.roupa[s] = id; Som.estrela(); brilhos(L.x, L.y + ({ corpo: -150, cabeca: -450, acessorio: -300, coleira: -190, brinquedo: -40 }[s]) * L.s, 18, 90 * L.s); } this.alegre = 1; if (this.progresso() === 1 && !A.rot.vestir) this.sai = 1.5; salva(); this.lista(); },
   acaba() { const novo = A.look !== E.dia; if (this.progresso() === 1) A.look = E.dia; sucesso(this.progresso() === 1 ? 'Look completo!' : 'Que estilo!', `${A.nome} adorou a roupa nova.`, this.progresso() === 1 && novo ? 3 : 1, 'vestir'); },

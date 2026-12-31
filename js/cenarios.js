@@ -19,18 +19,19 @@ function janela(g, x, y, w, h) {
   cx(g, x - 56, y - 28, w + 112, 16, 8, '#ffc93c', TINTA, 5);
 }
 function tapete(g, x, y, rx, ry, a, b) { eli(g, x, y + 6, rx + 4, ry + 3, 'rgba(61,28,40,.18)'); eli(g, x, y, rx, ry, a, TINTA, 5); eli(g, x, y, rx * .84, ry * .8, null, b, 9); eli(g, x, y, rx * .55, ry * .52, b); }
-function planta(g, x, y, s) { em(g, x, y, s, 0, g => { ['M0,-70 C-70,-90 -90,-160 -70,-190 C-30,-170 -4,-120 0,-70', 'M0,-70 C70,-90 90,-160 70,-190 C30,-170 4,-120 0,-70', 'M0,-66 C-30,-120 -24,-190 0,-224 C24,-190 30,-120 0,-66'].forEach((d, i) => pinta(g, d, i < 2 ? '#4f9d58' : '#6cbc62', TINTA, 5)); linha(g, [[0, -80], [0, -190]], '#3f7d49', 4); pinta(g, 'M-44,-76 L44,-76 L34,0 L-34,0Z', '#ffc93c', TINTA, 5); cx(g, -52, -86, 104, 22, 8, '#ffd86e', TINTA, 5); }); }
-function quadroP(g, x, y, s) { em(g, x, y, s, -.03, g => { cx(g, -58, -48, 116, 96, 8, '#fff3e2', TINTA, 5); cx(g, -44, -35, 88, 70, 4, '#ffb0a0'); em(g, 0, 3, 1.5, 0, g => { g.fillStyle = '#fff'; pata(g); }); }); }
+function planta(g, x, y, s) { em(g, x, y, s, 0, g => emCasa('vaso').des(g)); }
+function quadroP(g, x, y, s, i = 0) { em(g, x, y, s, -.03, g => moldura(g, E.casa.quadro, i)); }
+function tapeteCasa(g, x, y, rx, ry) { em(g, x, y, 1, 0, g => emCasa('tapete').des(g, rx, ry)); }
 
 const FUNDOS = {
   inicio(g) { this.cantinho(g, CENAS.inicio.lugar()); },
   cantinho(g, L = lugarPet()) {
     const y = L.y - 150 * L.s, larga = W > 900;
     parede(g, y, '#a9ddd0', '#98d1c3', pata);
-    if (larga) { janela(g, W * .17, y * .34, Math.min(230, W * .17), y * .46); quadroP(g, W * .78, y * .36, 1.15); quadroP(g, W * .9, y * .5, .85); }
+    if (larga) { janela(g, W * .17, y * .34, Math.min(230, W * .17), y * .46); quadroP(g, W * .78, y * .36, 1.15); quadroP(g, W * .9, y * .5, .85, 1); }
     else { janela(g, W * .12, TOPO + 100, 170, 170); quadroP(g, W * .8, TOPO + 190, 1.1); }
     chaoMadeira(g, y); rodape(g, y); planta(g, larga ? W * .93 : W * .92, y + 34, larga ? .95 : .8);
-    tapete(g, L.x, L.y - 12, Math.min(W * .47, 330 * L.s), 78 * L.s, '#ff9d86', '#ffd9b8');
+    tapeteCasa(g, L.x, L.y - 12, Math.min(W * .47, 330 * L.s), 78 * L.s);
   },
   banheiro(g) {
     const L = lugarPet(), y = L.y - 90 * L.s; g.fillStyle = '#bfe4f1'; g.fillRect(0, 0, W, y);
@@ -83,11 +84,11 @@ const FUNDOS = {
   /* a sala da casa, com chão grande para os pets passearem */
   lar(g) {
     const y = pisoY(), larga = W > 900; parede(g, y, '#a9ddd0', '#98d1c3', pata);
-    if (larga) { janela(g, W * .3, y * .3, Math.min(230, W * .16), y * .46); quadroP(g, W * .62, y * .5, .95); quadroP(g, W * .7, y * .62, .7); const p = W * .79; cx(g, p, y - 150, W * .15, 150, 10, '#c98a4b', TINTA, 6); linha(g, [[p, y - 78], [p + W * .15, y - 78]], TINTA, 5); ['#ff7059', '#ffc93c', '#5aa9e6', '#35b8a6', '#ff9aa2'].forEach((c, i) => cx(g, p + 14 + i * 22, y - 138, 20, 58, 4, c, TINTA, 4)); eli(g, p + W * .11, y - 98, 20, 20, '#ff7059', TINTA, 4); }
-    else { janela(g, W * .1, y * .42, 170, y * .4); quadroP(g, W * .56, y * .62, .95); quadroP(g, W * .8, y * .56, .75); }
+    if (larga) { janela(g, W * .3, y * .3, Math.min(230, W * .16), y * .46); quadroP(g, W * .62, y * .5, .95); quadroP(g, W * .7, y * .62, .7, 1); const p = W * .79; cx(g, p, y - 150, W * .15, 150, 10, '#c98a4b', TINTA, 6); linha(g, [[p, y - 78], [p + W * .15, y - 78]], TINTA, 5); ['#ff7059', '#ffc93c', '#5aa9e6', '#35b8a6', '#ff9aa2'].forEach((c, i) => cx(g, p + 14 + i * 22, y - 138, 20, 58, 4, c, TINTA, 4)); eli(g, p + W * .11, y - 98, 20, 20, '#ff7059', TINTA, 4); }
+    else { janela(g, W * .1, y * .42, 170, y * .4); quadroP(g, W * .56, y * .62, .95); quadroP(g, W * .8, y * .56, .75, 1); }
     chaoMadeira(g, y); rodape(g, y); planta(g, W * .95, y + 30, .75);
-    tapete(g, W / 2, y + (H - BASE - y) * .56, Math.min(W * .34, 380), (H - BASE - y) * .22, '#ff9d86', '#ffd9b8');
-    CAMAS.forEach((q, i) => { const c = pontoSala(q[0], q[1]); em(g, c.x, c.y, c.s * 1.15, 0, g => { eli(g, 20, 4, 236, 62, 'rgba(61,28,40,.18)'); eli(g, 20, -8, 230, 62, ['#5aa9e6', '#ffc93c', '#b58be0'][i], TINTA, 7); eli(g, 20, -14, 180, 42, '#fff3e2', TINTA, 6); }); });
+    tapeteCasa(g, W / 2, y + (H - BASE - y) * .56, Math.min(W * .34, 380), (H - BASE - y) * .22);
+    CAMAS.forEach((q, i) => { const c = pontoSala(q[0], q[1]); em(g, c.x, c.y, c.s * 1.15, 0, g => emCasa('cama').des(g, i)); });
   },
   clinica(g) {
     const y = lugarPet().y - 110 * lugarPet().s; g.fillStyle = '#ffd9a0'; g.fillRect(0, 0, W, y); g.fillStyle = '#ffcf8a'; for (let x = 0; x < W; x += 80) g.fillRect(x, 0, 40, y);

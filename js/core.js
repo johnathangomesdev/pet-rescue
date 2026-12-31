@@ -62,9 +62,10 @@ function ajusta() {
 }
 
 /* fundos ficam prontos numa imagem: só redesenha quando a tela muda de tamanho */
-let _fundos = {};
+let _fundos = {}, _decor = '';
 function limpaFundos() { _fundos = {}; }
 function fundo(g, nome) {
+  const dc = Object.values(E.casa).join() + E.pets.map(a => a.id); if (dc !== _decor) { _decor = dc; limpaFundos(); } // trocou a decoração
   const ch = nome + Banca.alto + '|' + Banca.larg; // a estante muda o enquadramento
   if (!_fundos[ch]) {
     const k = ESC * DPR, c = novaTela(W * k, H * k), q = c.getContext('2d');
@@ -202,9 +203,9 @@ const Som = {
 const CHAVE = 'meu_resgatinho_v1'; // a chave não muda: saves antigos (um pet só) são convertidos em carrega()
 /* E = a casa toda; A = o pet que está sendo cuidado agora */
 const CUIDADOS = ['dentes', 'olhos', 'orelhas', 'patas', 'ferida', 'pulgas'];
-const novoEstado = () => ({ v: 2, pets: [], sel: 0, dia: 1, estrelas: 0, chao: [], roupas: [], comida: { frango: 1, peixe: 1, carne: 1, cenoura: 1, batata: 1, abobora: 1 } });
+const novoEstado = () => ({ v: 2, pets: [], sel: 0, dia: 1, estrelas: 0, chao: [], roupas: [], casa: casaPadrao(), comida: { frango: 1, peixe: 1, carne: 1, cenoura: 1, batata: 1, abobora: 1 } });
 const novoPet = (id, nome) => ({ id, nome, fome: 25, higiene: 5, carinho: 35, lama: true, roupa: {}, vai: 0, rot: {}, cuid: { dentes: 15, olhos: 10, orelhas: 15, patas: 15, ferida: 0, pulgas: 0 } });
-let E = novoEstado(), A = null;
+let E = null, A = null; // E começa em main.js, com todos os arquivos já lidos
 function salva() { if (!E.pets.length) return; E.sel = Math.max(0, E.pets.indexOf(A)); try { localStorage.setItem(CHAVE, JSON.stringify(E)); } catch (_) {} }
 function carrega() {
   try {
@@ -218,6 +219,7 @@ function carrega() {
     if (!s.pets.length) return false;
     // antes do mercado as estrelas só liberavam roupas: o que já estava liberado continua no armário
     if (!Array.isArray(s.roupas)) s.roupas = Object.keys(ROUPAS).filter(id => ROUPAS[id].est && (s.estrelas >= ROUPAS[id].est || s.pets.some(a => Object.values(a.roupa).includes(id)))); s.comida = Object.assign(novoEstado().comida, s.comida);
+    const cs = casaPadrao(); for (const k in cs) if (s.casa && DECOR[s.casa[k]] && DECOR[s.casa[k]].slot === k) cs[k] = s.casa[k]; s.casa = cs;
     E = Object.assign(novoEstado(), s); A = E.pets[E.sel] || E.pets[0]; return true;
   } catch (_) { return false; }
 }
