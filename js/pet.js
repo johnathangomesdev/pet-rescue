@@ -103,7 +103,7 @@ function desenhaRosto(g, p, o) {
   eli(g, -5, -300, 5, 3, 'rgba(255,255,255,.75)');
   if (h === 'triste') { const q = (t * .5) % 1; g.globalAlpha = 1 - q; em(g, 84, -300 + q * 46, 1, 0, g => pinta(g, 'M0,-12 C10,2 8,10 0,10 C-8,10 -10,2 0,-12Z', '#8fdcf5', '#fff', 2)); g.globalAlpha = 1; }
 }
-/* o: {t,humor,olhar,boca,fecha,roupa,camada(g),sujo,feliz} */
+/* o: {t,humor,olhar,boca,fecha,roupa,camada(g),sujo,feliz,baixa}; baixa = quanto a cabeça desce até a tigela */
 const roupaPescoco = (g, r, t) => { if (r.coleira) ROUPAS[r.coleira].des(g, t); if (r.acessorio && ROUPAS[r.acessorio].pescoco) ROUPAS[r.acessorio].des(g, t); };
 const roupaRosto = (g, r, t) => { if (r.acessorio && !ROUPAS[r.acessorio].pescoco) ROUPAS[r.acessorio].des(g, t); };
 /* paleta encardida para as poses em que não dá para usar as camadas de sujeira */
@@ -146,11 +146,11 @@ function desenhaPet(g, id, o = {}) {
   if (r.corpo && ROUPAS[r.corpo].tras) ROUPAS[r.corpo].tras(g, t);
   desenhaRabo(g, p, t, o.sujo || 0, o.feliz);
   desenhaCorpo(g, p);
-  if (o.camada) o.camada(g);
+  if (o.camada) { g.save(); if (o.baixa) { g.beginPath(); g.rect(-300, -225, 600, 300); g.clip(); } o.camada(g); g.restore(); } // com a cabeça baixa, a sujeira dela não fica no ar
   if (r.corpo) ROUPAS[r.corpo].des(g, t);
   if (r.brinquedo) ROUPAS[r.brinquedo].des(g, t);
   roupaPescoco(g, r, t);
-  g.save();
+  g.save(); if (o.baixa) g.translate(0, o.baixa);
   if (!o.fixo && !o.camada) { g.translate(0, -220); g.rotate(Math.sin(t * 1.3) * .025); g.translate(0, 220); }
   if (r.cabeca && ROUPAS[r.cabeca].tras) ROUPAS[r.cabeca].tras(g, t);
   desenhaCabeca(g, p, o.fixo || o.camada ? 0 : Math.sin(t * 2.2));

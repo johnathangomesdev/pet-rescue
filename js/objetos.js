@@ -32,6 +32,9 @@ Object.assign(FERR, {
   curativo(g) { em(g, 0, 0, 1, -.35, g => { cx(g, -104, -36, 208, 72, 36, '#ffb48a', TINTA, 6); cx(g, -38, -30, 76, 60, 8, '#ffe3cf', '#e08e62', 4); [-80, 80].forEach(x => [-12, 12].forEach(y => eli(g, x, y, 5, 5, '#e08e62'))); em(g, 0, 2, .9, 0, g => pinta(g, coracao, '#ff6f7d')); }); },
   espanador(g) { linha(g, [[20, 22], [96, 104]], TINTA, 18); linha(g, [[20, 22], [96, 104]], '#c98a4b', 9); ['#ff9aa2', '#ffc93c', '#8be5d8', '#ff7059', '#5aa9e6', '#ffc93c', '#ff9aa2'].forEach((c, i) => { const a = 2 + i * .62; eli(g, Math.cos(a) * 24, Math.sin(a) * 22, 26, 17, c, TINTA, 4, a); }); eli(g, 0, 0, 20, 20, '#ff7059'); }
 });
+/* talher de levar comida à panela e a tigela servida (a cor vem da cena; vazia se for '') */
+FERR.escumadeira = g => { linha(g, [[34, 26], [104, 100]], TINTA, 20); linha(g, [[34, 26], [104, 100]], '#ff7059', 11); eli(g, 0, 0, 58, 44, '#dfe9ee', TINTA, 5, .5); eli(g, 0, 0, 46, 33, '#c3d3db', null, 0, .5); [[-24, -12], [0, -14], [-12, 6], [12, 4], [26, 14], [4, 20]].forEach(p => eli(g, p[0], p[1], 5, 5, '#6f8792')); };
+FERR.tigela = g => tigela(g, cena && cena.racao !== undefined ? cena.racao : '#e8a45c');
 /* onde a ferramenta trabalha: exatamente onde o cursor ou o dedo está */
 const pontoFerr = () => ({ x: Mao.x, y: Mao.y });
 

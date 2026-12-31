@@ -59,7 +59,7 @@ const Banca = {
       eli(g, q.x + q.w / 2, q.y + q.h + 12, q.w * .54, 12, 'rgba(61,28,40,.2)'); cx(g, q.x - 8, q.y - 4, q.w + 16, q.h + 12, 12, '#c98a4b', TINTA, 6); for (let l = 0; l < q.l; l++) { cx(g, q.x + 4, q.y + l * h + 6, q.w - 8, h - 14, 8, '#f3cf9f', TINTA, 4); g.globalAlpha = .5; cx(g, q.x + 8, q.y + l * h + 9, q.w - 16, 14, 6, '#d9a86c'); g.globalAlpha = 1; }
     } else { cx(g, q.x - 2, q.y + 2, q.w + 4, q.h + 4, 20, '#8d5a3b', TINTA, 5); cx(g, q.x - 2, q.y - 4, q.w + 4, q.h, 20, '#dba066', TINTA, 5); cx(g, q.x + 8, q.y + 5, q.w - 16, q.h - 18, 13, '#f3cf9f', TINTA, 4); }
     this.ids.forEach((f, i) => {
-      const c = this.cel(i), I = medeFerr(f), k = Math.min((c.w - 26) / I.w, (c.h - 26) / I.h, 1.15), vez = f === Mao.ferr && !Mao.tem, na = f === Mao.ferr && Mao.tem, tr = agora - this.treme < .45 && (vez || f === this.errada) ? Math.sin(agora * 40) * .16 : 0;
+      const c = this.cel(i), I = medeFerr(f), k = Math.min((c.w - 26) / I.w, (c.h - 26) / I.h, 1.15), vez = f === Mao.ferr && !Mao.tem, na = (f === Mao.ferr && Mao.tem) || (f === 'tigela' && Prato.posta), tr = agora - this.treme < .45 && (vez || f === this.errada) ? Math.sin(agora * 40) * .16 : 0;
       if (vez) { const p = .5 + Math.sin(agora * 5) * .5, r = Math.min(c.w, c.h) * (.46 + p * .04); g.globalAlpha = .9; eli(g, c.x, c.y, r, r, '#ffc93c'); g.globalAlpha = 1; eli(g, c.x, c.y, r, r, null, '#fff', 5); }
       g.globalAlpha = na ? .16 : 1; em(g, c.x, c.y - (vez ? Math.abs(Math.sin(agora * 5)) * 5 : 0), k, tr, g => { g.translate(-I.x, -I.y); FERR[f](g); }); g.globalAlpha = 1;
     });
@@ -110,6 +110,21 @@ class Jogo {
 }
 /* enquadramento dos ícones da bandeja: escala, dx, dy */
 const ICO = { pinca: [.42, -40, -40], chuveiro: [.42, -8, 0], xampu: [.4, -34, -36], secador: [.4, -52, -26], escovapelo: [.38, -32, 14], lupa: [.4, -18, -18], escovadente: [.36, -48, 12], copo: [.46, -26, -4], contagotas: [.42, 0, 54], cotonete: [.34, -54, -54], cortador: [.38, -50, -34], lixa: [.38, -30, -16], pomada: [.4, -34, -34], curativo: [.28, 0, 0], espanador: [.38, -30, -34], pa: [.42, -24, 34], spray: [.42, -24, -32], faca: [.42, 0, -10], colher: [.42, -28, -30] };
+
+/* a criança só põe a tigela no lugar; o pet baixa a cabeça e come sozinho */
+const Prato = {
+  posta: false, t: 0, n: 0, tot: 5,
+  zera() { this.posta = false; this.t = this.n = 0; },
+  get cheio() { return 1 - this.n / this.tot; },
+  tenta(m, raio) { const p = pontoFerr(); if (this.posta || !Mao.tem || dist(p.x, p.y, m.x, m.y) > raio * m.s) return false; this.posta = true; Mao.larga(); Som.pop(); Som.plim(); brilhos(m.x, m.y, 10, 60 * m.s); UI.msg(`${A.nome} está comendo tudinho!`); return true; },
+  /* devolve true quando a tigela acaba; fome = quanto cada bocada alimenta */
+  come(dt, m, cor, fome) {
+    if (!this.posta || this.n >= this.tot) return false; this.t += dt; Pt.parado = 0; if (this.t < .7 + this.n * .8) return false;
+    this.n++; A.fome = Math.min(100, A.fome + fome); Som.nhac(); estouro(m.x, m.y - 20 * m.s, cor, 8, 150, 6); if (this.n % 2) coracoes(m.x + 130 * m.s, m.y - 120 * m.s, 2); return this.n >= this.tot;
+  },
+  /* fundo = quanto a cabeça desce */
+  pose(fundo) { if (!this.posta || !this.t) return {}; if (this.n >= this.tot) return { humor: 'delicia' }; const k = lim(this.t / .5, 0, 1); return { baixa: fundo * k * k * (3 - 2 * k) + Math.sin(this.t * 11) * 7 * k, boca: k * (.2 + Math.abs(Math.sin(this.t * 9)) * .4), humor: 'delicia' }; }
+};
 
 const esfregaDica = p => p && Object.assign([p], { esfrega: 1 });
 /* esfregar até a camada sumir. o: {L(), cam(), r, f, dx, dy, limite, som(), fx(x,y,n)} */
