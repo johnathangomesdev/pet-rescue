@@ -116,9 +116,13 @@ function desPata(g, p, corte) {
 CENAS.patas = new class extends Perto {
   entra() {
     this.parte = 'patas'; this.fala = `As patinhas de ${A.nome} estão macias!`; const L = () => this.L(), p = PETS[A.id]; this.corte = [0, 0, 0, 0]; this.uni = []; this.lix = DEDOS.map(([x, y]) => ({ x, y: y - 72, hp: 1 })); this.falta = DEDOS.map(([x, y]) => ({ x, y: y - 108 }));
-    this.lama = new Camada(-210, -140, 420, 370, q => { const r = semente(13); for (let i = 0; i < 30; i++) mancha(q, r, -190 + r() * 380, -120 + r() * 330, 20 + r() * 32, r() < .3 ? '#7f7a3a' : '#7d5236', '#573423'); q.globalCompositeOperation = 'destination-in'; q.beginPath(); DEDOS.forEach(([x, y]) => { q.moveTo(x + 54, y); q.ellipse(x, y, 54, 64, 0, 0, TAU); }); q.moveTo(172, 96); q.ellipse(0, 96, 172, 122, 0, 0, TAU); q.fill(); q.globalCompositeOperation = 'source-over'; });
+    const forma = q => { q.beginPath(); DEDOS.forEach(([x, y]) => { q.moveTo(x + 54, y); q.ellipse(x, y, 54, 64, 0, 0, TAU); }); q.moveTo(172, 96); q.ellipse(0, 96, 172, 122, 0, 0, TAU); q.fill(); };
+    this.lama = new Camada(-210, -140, 420, 370, q => { const r = semente(13); for (let i = 0; i < 30; i++) mancha(q, r, -190 + r() * 380, -120 + r() * 330, 20 + r() * 32, r() < .3 ? '#7f7a3a' : '#7d5236', '#573423'); q.globalCompositeOperation = 'destination-in'; forma(q); q.globalCompositeOperation = 'source-over'; });
+    this.seca = new Camada(-210, -140, 420, 370, forma); this.esp = new Camada(-210, -140, 420, 370); // onde falta sabão; espuma
     const v = this; this.comeca([
-      passoEsfrega({ nome: 'Lavar a patinha', ferr: 'esponjinha', msg: 'Lave a patinha com a esponja.', L, cam: () => this.lama, r: 46, f: .4, fim: () => { this.lama = null; }, fx: (x, y) => { Som.esfrega(2600); Som.bolha(); if (Math.random() < .5) part({ x: x + rnd(-34, 34), y, vx: rnd(-40, 40), vy: rnd(-90, -30), v: rnd(.6, 1.2), r: rnd(6, 16), tipo: 'bolha' }); } }),
+      passoEsfrega({ nome: 'Sabão', ferr: 'sabonete', msg: 'Passe o sabão na patinha toda.', L, cam: () => this.seca, r: 62, f: .6, limite: .15, fx: (x, y, n, a, b) => { if (Som.cada('xam', .12)) Som.tom(rnd(240, 330), .1, .1, 'sine', 180); this.espuma(a, b, 12, 9, 17); } }),
+      passoEsfrega({ nome: 'Esponja', ferr: 'esponjinha', msg: 'Agora esfregue com a esponja!', L, cam: () => this.lama, r: 46, f: .4, fim: () => { this.lama = null; this.esp.mede(); }, fx: (x, y, n, a, b) => { Som.esfrega(2600); Som.bolha(); this.espuma(a, b, 9, 10, 23); if (Math.random() < .5) part({ x: x + rnd(-34, 34), y, vx: rnd(-40, 40), vy: rnd(-90, -30), v: rnd(.6, 1.2), r: rnd(6, 16), tipo: 'bolha' }); } }),
+      passoEsfrega({ nome: 'Pano', ferr: 'pano', msg: 'Limpe toda a espuma com o pano.', L, cam: () => this.esp, r: 58, f: .55, fim: () => { this.esp = null; }, som: () => Som.esfrega(900) }),
       { nome: 'Cortar as unhas', ferr: 'cortador', tam: 1.3, msg: 'Corte a pontinha de cada unha.', prog: () => v.corte.filter(c => c).length / 4,
         aperta(x, y) { const q = local(L(), x, y); let m = -1, d = 58; v.falta.forEach((f, i) => { const k = dist(f.x, f.y, q.x, q.y); if (!v.corte[i] && k < d) { d = k; m = i; } }); if (m < 0) return; v.corte[m] = 1; Som.corta(); const f = v.falta[m]; v.uni.push({ x: f.x + (m < 2 ? -44 : 44) + (m % 3 ? 0 : 20 * (m ? 1 : -1)), y: f.y + 4, r: rnd(-1, 1) }); if (v.corte.every(c => c)) v.passou(); },
         dica() { const i = v.corte.findIndex(c => !c); return i >= 0 && [mundo(L(), v.falta[i])]; } },
@@ -126,7 +130,12 @@ CENAS.patas = new class extends Perto {
       passoPontos({ nome: 'Lixar as unhas', ferr: 'lixa', msg: 'Lixe as unhas até ficarem redondinhas.', L, pts: () => { v.lix.forEach((l, i) => { if (l.hp <= 0) v.corte[i] = 2; }); return v.lix; }, raio: 46, custo: 210, som: () => Som.esfrega(4200) })
     ], 'higiene');
   }
-  desenha(g) { fundo(g, 'clinica'); const L = this.L(); em(g, L.x, L.y, L.s, 0, g => { desPata(g, PETS[A.id], this.corte); if (this.lama) this.lama.desenha(g); }); if (this.i < 3) this.passos[2].solto(g); this.desenhaFerr(g, 1.3); }
+  /* bolhas ao longo do traço a-b, só em cima da pata */
+  espuma(a, b, passo, r0, r1) {
+    const q = this.esp.q, na = (x, y) => (x / 160) ** 2 + ((y - 96) / 110) ** 2 < 1 || DEDOS.some(([dx, dy]) => ((x - dx) / 44) ** 2 + ((y - dy) / 54) ** 2 < 1);
+    for (let i = 0, n = 1 + dist(a.x, a.y, b.x, b.y) / passo; i < n; i++) { const k = Math.random(), r = rnd(r0, r1), x = mix(a.x, b.x, k) + rnd(-44, 44), y = mix(a.y, b.y, k) + rnd(-44, 44); if (!na(x, y)) continue; eli(q, x, y, r, r, 'rgba(255,255,255,.93)', '#c5e8f4', 2.5); eli(q, x - r * .3, y - r * .35, r * .28, r * .2, '#fff'); }
+  }
+  desenha(g) { fundo(g, 'clinica'); const L = this.L(); em(g, L.x, L.y, L.s, 0, g => { desPata(g, PETS[A.id], this.corte); if (this.lama) this.lama.desenha(g); if (this.esp) this.esp.desenha(g); }); if (this.i < 5) this.passos[4].solto(g); this.desenhaFerr(g, 1.3); }
 };
 /* ---------- MACHUCADO ---------- */
 CENAS.ferida = new class extends Perto {

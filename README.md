@@ -12,7 +12,7 @@ HTML5 + CSS + JavaScript puro + Canvas 2D, sem bibliotecas e sem build. Abra `in
 1. **Resgate:** escolha um dos 4 pets, dê um nome e, na rua, na chuva, ganhe a confiança dele com carinho e dê comida. Depois ele vai para casa. Dá para resgatar outro pela sala ou pela tela inicial.
 2. **Banho:** bichinhos no lixo, pré-lavagem, xampu, esponja com espuma, segunda lavagem, toalha, secador (o pelo embaraça) e escova.
 3. **Sala:** os pets passeiam, brincam e dormem. Toque em um para cuidar dele. Balões mostram fome, sujeira, coceira ou falta de carinho.
-4. **Higiene:** dentes, olhos (remelas, bichinhos, colírio), orelhas, patas (lavar, cortar e lixar unhas), dodói (limpar, remédio, curativo) e pulgas (um clique com a lupa dá o zoom, 4 setas para mover a câmera, pinça).
+4. **Higiene:** dentes, olhos (remelas, bichinhos, colírio), orelhas, patas (sabão, esponja, pano, cortar e lixar unhas), dodói (limpar, remédio, curativo) e pulgas (um clique com a lupa dá o zoom, 4 setas para mover a câmera, pinça).
 5. **Cozinha:** corte, ponha na panela com a escumadeira, mexa e ponha a tigela na frente do pet: ele come sozinho.
 6. **Faxina:** a casa vai ficando suja com o tempo: cocô, xixi, lixinhos, pegadas e teias.
 7. **Armário:** chapéu, roupa, acessório, coleira e brinquedo. As estrelas liberam peças novas.

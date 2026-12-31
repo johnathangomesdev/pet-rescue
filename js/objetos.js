@@ -34,6 +34,7 @@ Object.assign(FERR, {
 });
 /* talher de levar comida à panela e a tigela servida (a cor vem da cena; vazia se for '') */
 FERR.escumadeira = g => { linha(g, [[34, 26], [104, 100]], TINTA, 20); linha(g, [[34, 26], [104, 100]], '#ff7059', 11); eli(g, 0, 0, 58, 44, '#dfe9ee', TINTA, 5, .5); eli(g, 0, 0, 46, 33, '#c3d3db', null, 0, .5); [[-24, -12], [0, -14], [-12, 6], [12, 4], [26, 14], [4, 20]].forEach(p => eli(g, p[0], p[1], 5, 5, '#6f8792')); };
+FERR.sabonete = g => { cx(g, -50, -30, 100, 62, 26, '#ffb3c4', TINTA, 5); cx(g, -36, -19, 72, 36, 16, '#ffd0da'); em(g, 0, -4, .75, 0, g => { g.fillStyle = '#f08aa3'; pata(g); }); [[-42, 26, 13], [-20, 34, 16], [8, 32, 13], [32, 30, 15]].forEach(p => eli(g, p[0], p[1], p[2], p[2], '#fff', '#bfe3f0', 3)); };
 FERR.tigela = g => tigela(g, cena && cena.racao !== undefined ? cena.racao : '#e8a45c');
 /* onde a ferramenta trabalha: exatamente onde o cursor ou o dedo está */
 const pontoFerr = () => ({ x: Mao.x, y: Mao.y });

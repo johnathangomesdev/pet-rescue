@@ -91,8 +91,8 @@ function desenhaRosto(g, p, o) {
   });
   const a = lim(o.boca || 0, 0, 1);
   if (a > .05) { // boca aberta
-    g.save(); g.beginPath(); g.moveTo(-34, -270); g.quadraticCurveTo(0, -262, 34, -270); g.quadraticCurveTo(30, -266 + 48 * a, 0, -266 + 50 * a); g.quadraticCurveTo(-30, -266 + 48 * a, -34, -270); g.closePath();
-    g.fillStyle = '#7c2438'; g.fill(); g.save(); g.clip(); eli(g, 0, -248 + 40 * a, 24, 22, '#ff8b90'); g.restore(); g.strokeStyle = p.lin; g.lineWidth = 5; g.stroke(); g.restore();
+    const b = new Path2D(`M-34,-270 Q0,-262 34,-270 Q30,${-266 + 48 * a} 0,${-266 + 50 * a} Q-30,${-266 + 48 * a} -34,-270Z`); // caminho próprio: a língua não pode virar o contorno
+    g.save(); g.fillStyle = '#7c2438'; g.fill(b); g.clip(b); eli(g, 0, -244 + 40 * a, 24, 20, '#ff8b90'); g.restore(); pinta(g, b, null, p.lin, 5);
   } else if (h === 'triste' || h === 'vergonha') pinta(g, 'M-20,-256 Q0,-272 20,-256', null, p.lin, 5);
   else {
     if (h === 'feliz' && p.tipo === 'cao') pinta(g, 'M-13,-266 C-14,-232 14,-232 13,-266Z', '#ff8b90', p.lin, 4);
