@@ -106,18 +106,23 @@ function germe(g, t, cor) { for (let i = 0; i < 9; i++) { const a = i / 9 * TAU 
 /* ---------- comida ---------- */
 /* desenhados deitados numa caixa de ±170 × ±65 */
 const COMIDA = {
-  cenoura: { nome: 'cenoura', cor: '#ff9238', des(g) { pinta(g, 'M-120,-6 C-160,-50 -176,-34 -150,-8 C-186,-14 -186,14 -150,8 C-172,36 -152,48 -118,6Z', '#5fae4a', TINTA, 5); pinta(g, 'M-126,-42 C-60,-56 80,-34 162,0 C80,34 -60,56 -126,42 C-142,20 -142,-20 -126,-42Z', '#ff9238', TINTA, 6); pinta(g, 'M-90,-34 Q-82,-18 -90,-6 M-20,30 Q-12,16 -20,4 M50,-24 Q58,-12 50,0', null, '#d96f1c', 5); } },
-  frango: { nome: 'frango', cor: '#f7cfa6', des(g) { pinta(g, 'M-160,10 C-166,-46 -80,-66 0,-56 C80,-66 168,-40 162,8 C150,60 60,58 0,52 C-70,64 -150,58 -160,10Z', '#f9d6b4', TINTA, 6); pinta(g, 'M-110,-20 Q-40,-36 20,-24 M-60,24 Q20,10 110,18 M50,-30 Q90,-34 120,-18', null, '#eab78e', 7); } },
-  peixe: { nome: 'peixe', cor: '#ff9f86', des(g) { pinta(g, 'M-162,0 C-140,-60 60,-72 164,-18 C166,30 40,66 -90,52 C-140,46 -166,26 -162,0Z', '#ff9f86', TINTA, 6); [-100, -50, 0, 50, 100].forEach(x => pinta(g, `M${x - 14},-38 Q${x + 18},0 ${x - 14},38`, null, '#ffd9cb', 8)); } },
-  batata: { nome: 'batata-doce', cor: '#f2a63a', des(g) { pinta(g, 'M-166,6 C-130,-40 -90,-62 0,-60 C90,-58 130,-34 166,-6 C130,44 80,62 -10,58 C-90,56 -130,40 -166,6Z', '#b9577a', TINTA, 6); [[-90, -10], [-30, 20], [30, -24], [90, 10], [0, -6]].forEach(p => linha(g, [[p[0] - 10, p[1]], [p[0] + 10, p[1] + 3]], '#8e3a5b', 5)); g.globalAlpha = .3; eli(g, -40, -34, 60, 9, '#fff'); g.globalAlpha = 1; } },
-  carne: { nome: 'carne', cor: '#c9615a', des(g) { pinta(g, 'M-158,0 C-160,-52 -90,-66 -20,-56 C60,-70 164,-52 160,6 C156,56 70,62 0,54 C-80,66 -152,54 -158,0Z', '#d96a62', TINTA, 6); pinta(g, 'M-146,0 C-146,-44 -86,-52 -20,-44 C60,-56 148,-42 146,4', null, '#ffe3d6', 10); pinta(g, 'M-80,20 Q-40,0 0,18 M40,-10 Q70,10 104,0', null, '#ffc9bd', 7); } },
-  abobora: { nome: 'abóbora', cor: '#ffad33', des(g) { pinta(g, 'M-160,-26 Q0,-76 160,-26 C150,40 70,62 0,62 C-70,62 -150,40 -160,-26Z', '#ffb647', TINTA, 6); pinta(g, 'M-150,4 C-110,46 -50,58 0,58 C50,58 110,46 150,4', null, '#e07a22', 12); [[-70, -30], [-30, -38], [10, -30], [50, -38], [86, -26]].forEach(p => eli(g, p[0], p[1], 10, 6, '#fff0c9', '#d9912a', 3, .3)); } }
+  cenoura: { tipo: 'legume', nome: 'cenoura', cor: '#ff9238', des(g) { pinta(g, 'M-120,-6 C-160,-50 -176,-34 -150,-8 C-186,-14 -186,14 -150,8 C-172,36 -152,48 -118,6Z', '#5fae4a', TINTA, 5); pinta(g, 'M-126,-42 C-60,-56 80,-34 162,0 C80,34 -60,56 -126,42 C-142,20 -142,-20 -126,-42Z', '#ff9238', TINTA, 6); pinta(g, 'M-90,-34 Q-82,-18 -90,-6 M-20,30 Q-12,16 -20,4 M50,-24 Q58,-12 50,0', null, '#d96f1c', 5); } },
+  frango: { tipo: 'carne', nome: 'frango', cor: '#f7cfa6', des(g) { pinta(g, 'M-160,10 C-166,-46 -80,-66 0,-56 C80,-66 168,-40 162,8 C150,60 60,58 0,52 C-70,64 -150,58 -160,10Z', '#f9d6b4', TINTA, 6); pinta(g, 'M-110,-20 Q-40,-36 20,-24 M-60,24 Q20,10 110,18 M50,-30 Q90,-34 120,-18', null, '#eab78e', 7); } },
+  peixe: { tipo: 'carne', nome: 'peixe', cor: '#ff9f86', des(g) { pinta(g, 'M-162,0 C-140,-60 60,-72 164,-18 C166,30 40,66 -90,52 C-140,46 -166,26 -162,0Z', '#ff9f86', TINTA, 6); [-100, -50, 0, 50, 100].forEach(x => pinta(g, `M${x - 14},-38 Q${x + 18},0 ${x - 14},38`, null, '#ffd9cb', 8)); } },
+  batata: { tipo: 'legume', nome: 'batata-doce', cor: '#f2a63a', des(g) { pinta(g, 'M-166,6 C-130,-40 -90,-62 0,-60 C90,-58 130,-34 166,-6 C130,44 80,62 -10,58 C-90,56 -130,40 -166,6Z', '#b9577a', TINTA, 6); [[-90, -10], [-30, 20], [30, -24], [90, 10], [0, -6]].forEach(p => linha(g, [[p[0] - 10, p[1]], [p[0] + 10, p[1] + 3]], '#8e3a5b', 5)); g.globalAlpha = .3; eli(g, -40, -34, 60, 9, '#fff'); g.globalAlpha = 1; } },
+  carne: { tipo: 'carne', nome: 'carne', cor: '#c9615a', des(g) { pinta(g, 'M-158,0 C-160,-52 -90,-66 -20,-56 C60,-70 164,-52 160,6 C156,56 70,62 0,54 C-80,66 -152,54 -158,0Z', '#d96a62', TINTA, 6); pinta(g, 'M-146,0 C-146,-44 -86,-52 -20,-44 C60,-56 148,-42 146,4', null, '#ffe3d6', 10); pinta(g, 'M-80,20 Q-40,0 0,18 M40,-10 Q70,10 104,0', null, '#ffc9bd', 7); } },
+  abobora: { tipo: 'legume', nome: 'abóbora', cor: '#ffad33', des(g) { pinta(g, 'M-160,-26 Q0,-76 160,-26 C150,40 70,62 0,62 C-70,62 -150,40 -160,-26Z', '#ffb647', TINTA, 6); pinta(g, 'M-150,4 C-110,46 -50,58 0,58 C50,58 110,46 150,4', null, '#e07a22', 12); [[-70, -30], [-30, -38], [10, -30], [50, -38], [86, -26]].forEach(p => eli(g, p[0], p[1], 10, 6, '#fff0c9', '#d9912a', 3, .3)); } }
 };
-const RECEITAS = [
-  { id: 'frango', nome: 'Franguinho com cenoura', a: 'frango', b: 'cenoura', cor: '#e8a45c' },
-  { id: 'peixe', nome: 'Peixinho com batata-doce', a: 'peixe', b: 'batata', cor: '#ec9a5e' },
-  { id: 'carne', nome: 'Carninha com abóbora', a: 'carne', b: 'abobora', cor: '#b9693f' }
-];
+/* qualquer carne com qualquer legume dá uma receita */
+const PRECO_COMIDA = 1, MAX_COMIDA = 9;
+const temTipo = t => Object.keys(COMIDA).some(k => COMIDA[k].tipo === t && E.comida[k] > 0), temReceita = () => temTipo('carne') && temTipo('legume');
+const corReceita = (a, b) => mixCor(mixCor(COMIDA[a].cor, COMIDA[b].cor, .5), '#c98a4b', .35);
+/* roupa: est = preço em estrelas no mercado; 0 já vem no armário */
+const tenho = id => !ROUPAS[id].est || E.roupas.includes(id);
+const ROUPA_CENTRO = { corpo: 150, cabeca: 456, acessorio: 334, coleira: 190, brinquedo: 40 };
+function icoRoupa(id, tam = 52) { const r = ROUPAS[id], k = { corpo: .24, cabeca: .4, acessorio: .36, coleira: .4, brinquedo: .62 }[r.slot]; return icone(g => { g.translate(0, r.iy || (r.slot === 'corpo' ? 140 : ROUPA_CENTRO[r.slot])); if (r.tras) r.tras(g, 0); r.des(g, 0); }, tam, tam > 60 ? k * 1.5 : k); }
+/* comida ou roupa em miniatura, centrada, para o carrinho */
+function desItem(g, id) { if (COMIDA[id]) return em(g, 0, 0, .3, 0, COMIDA[id].des); const r = ROUPAS[id]; em(g, 0, 0, r.slot === 'corpo' ? .3 : .42, 0, g => { g.translate(0, r.iy || ROUPA_CENTRO[r.slot]); if (r.tras) r.tras(g, 0); r.des(g, 0); }); }
 function tigela(g, cor, cheio = 1) {
   eli(g, 0, 40, 104, 16, 'rgba(61,28,40,.2)'); eli(g, 0, -14, 98, 30, '#fff3e2', TINTA, 5);
   if (cor && cheio > 0) { g.save(); g.beginPath(); g.ellipse(0, -14, 90, 25, 0, 0, TAU); g.clip(); eli(g, 0, -12, 90 * (.45 + .55 * cheio), 24 * (.45 + .55 * cheio), cor); const r = semente(4); for (let i = 0; i < 14 * cheio; i++) eli(g, -62 + r() * 124, -26 + r() * 24, 9, 6, ['#ff9238', '#fff3dc', '#f7cfa6'][i % 3], 'rgba(75,42,53,.35)', 2); g.restore(); }

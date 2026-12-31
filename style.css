@@ -88,7 +88,6 @@ h1{font-weight:800;font-size:6.2em;line-height:.8;color:#fff;-webkit-text-stroke
 .pet{background:var(--creme);border-radius:2em;padding:.5em .6em .6em;display:flex;flex-direction:column;align-items:center;width:15em;box-shadow:0 .4em 0 #dcb891,0 .4em 0 .3em var(--tinta)}
 .pet .ico{width:13em;height:13em}.pet span{font-weight:800;font-size:1.5em;line-height:1.05}
 .pet:hover,.acao:hover{background:#fff}.acao.pede:hover{background:#ffd76b}
-.receita .ico{width:11.5em;height:11.5em}.receita span{font-size:1.25em}
 
 .gaveta{position:absolute;left:50%;bottom:.7em;transform:translateX(-50%);width:max-content;max-width:calc(100% - 1em);pointer-events:auto;background:var(--creme);border:.3em solid var(--tinta);border-radius:1.8em;padding:.4em .6em .5em}
 .abas{display:flex;justify-content:center;gap:.3em;margin-top:-1.7em;margin-bottom:.4em}
@@ -98,12 +97,26 @@ h1{font-weight:800;font-size:6.2em;line-height:.8;color:#fff;-webkit-text-stroke
 .peca .ico{width:100%;height:100%}.peca.usa{background:var(--sol)}
 .peca.presa>.ico{filter:brightness(.3) sepia(.4);opacity:.35}
 .preco{position:absolute;inset:auto 0 .1em;display:flex;align-items:center;justify-content:center}.preco .ico{width:1.7em;height:1.7em}.preco b{font-size:1.25em;font-weight:800}
+.vaimercado{background:var(--menta)}
+.loja{position:absolute;left:50%;top:7.6em;bottom:14.5em;transform:translateX(-50%);width:min(60em,calc(100% - 1.4em));pointer-events:auto;background:#c98a4b;border:.3em solid var(--tinta);border-radius:1.8em;padding:.5em .7em .7em;display:flex;flex-direction:column}
+.loja .abas{margin-top:-1.6em}.loja .aba{font-size:1.5em}
+.prateleira{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;background:#f3cf9f;border:.2em solid var(--tinta);border-radius:1.2em;padding:.7em;display:grid;grid-template-columns:repeat(auto-fill,minmax(8.4em,1fr));grid-auto-rows:max-content;align-content:safe center;gap:.6em;touch-action:pan-y}
+.prateleira.comidas{grid-template-columns:repeat(3,1fr)}.prateleira p{grid-column:1/-1;font-size:1.5em;text-align:center}
+.produto{position:relative;background:var(--creme);border-radius:1.2em;border-width:.22em;padding:.2em .2em .3em;display:flex;flex-direction:column;align-items:center}
+.produto .ico{width:6em;height:6em}.comidas .produto>.ico{width:8em;height:8em;margin:-.8em 0 -1em}.produto span{font-weight:800;font-size:1.05em;line-height:1.1}.comidas .produto>span{font-size:1.25em}
+.produto .preco{position:static;margin-top:auto}.produto .preco .ico{width:1.8em;height:1.8em}.produto.caro .preco{opacity:.45}.produto.caro>.ico{opacity:.55}
+.produto .qtd{position:absolute;right:.35em;top:.25em;background:var(--sol);border:.13em solid var(--tinta);border-radius:9em;padding:.05em .4em}
+.pagar{position:absolute;right:.7em;bottom:1.6em;background:var(--menta);box-shadow:0 .2em 0 var(--menta2),0 .2em 0 .17em var(--tinta);text-shadow:none}
+.bolso{position:absolute;right:.9em;bottom:6.6em}
+@media(orientation:landscape){.loja{width:min(74em,calc(100% - 1.4em));bottom:13em}.prateleira.comidas{grid-template-columns:repeat(6,1fr)}.produto .ico{width:5em;height:5em}.prateleira{padding:.5em;gap:.5em}}
+@media(orientation:portrait){.acoes{gap:.4em}.acao span{font-size:1em}}
+.irmercado{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .foto{position:absolute;right:.7em;top:4.7em;font-size:1.35em}
 .pronto{top:8.1em;background:var(--menta);box-shadow:0 .2em 0 var(--menta2),0 .2em 0 .17em var(--tinta);text-shadow:none}
 .polaroid{background:#fff}.polaroid>canvas{width:min(17em,60vw);border-radius:.6em;border:.2em solid var(--tinta);max-height:52vh;object-fit:cover;object-position:bottom}
 
 #veu{position:fixed;inset:0;background:var(--coral);opacity:0;pointer-events:none;transition:opacity .24s}#veu.on{opacity:1;pointer-events:auto}
-@media(orientation:portrait){.foto{top:6.1em;right:.4em;font-size:1.2em}.pronto{top:9.4em}.menu{inset:6em 1em auto;transform:none;width:auto}h1{font-size:7em}.escolha .pet{width:14em}.receita{width:100%;flex-direction:row;gap:.6em}.receita .ico{width:7.5em;height:7.5em}.receita span{flex:1;text-align:left;font-size:1.6em}.card{font-size:1.15em}.fila{width:100%}.saldo{padding-right:.7em}}
+@media(orientation:portrait){.foto{top:6.1em;right:.4em;font-size:1.2em}.pronto{top:9.4em}.menu{inset:6em 1em auto;transform:none;width:auto}h1{font-size:7em}.escolha .pet{width:14em}.card{font-size:1.15em}.fila{width:100%}.saldo{padding-right:.7em}}
 @media(max-height:520px){#janela{padding:.4em}.polaroid{flex-direction:row;flex-wrap:wrap;justify-content:center;max-width:46em}.polaroid>canvas{width:auto;max-height:70vh}}
 @keyframes pula{0%{scale:.8}60%{scale:1.06}}
 @keyframes pula2{0%{scale:.7;opacity:0}70%{scale:1.04}}

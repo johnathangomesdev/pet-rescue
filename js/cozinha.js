@@ -1,15 +1,42 @@
 'use strict';
-/* ================= COZINHA: receita → cortar → panela → mexer → pôr a tigela, e o pet come sozinho ================= */
+/* ================= COZINHA: geladeira (uma carne e um legume) → cortar → panela → mexer → pôr a tigela, e o pet come sozinho ================= */
 CENAS.cozinha = {
   get racao() { return this.f === 'come' ? this.r.cor : ''; },
   entra() {
-    this.f = 'receita'; this.pausa = 0; Prato.zera(); Banca.monta(['faca', 'escumadeira', 'colher', 'tigela']); UI.topoJogo();
-    UI.passos([['Cortar', icone(FERR.faca, 36, .42, 0, -10)], ['Pôr na panela', icone(FERR.escumadeira, 36, .36, -24, -24)], ['Mexer', icone(FERR.colher, 36, .42, -28, -30)], ['Servir', IC.fome()]].map(([nome, ico]) => ({ nome, ico }))); UI.passo(-1); Mao.larga();
-    const l = el('div', 'fila'); RECEITAS.forEach(r => l.append(botao('pet receita', r.nome, () => { UI.fecha(); this.r = r; this.cortar(0); }, icone(g => { em(g, 0, 24, .9, 0, g => tigela(g, r.cor)); em(g, -48, -58, .46, -.2, COMIDA[r.a].des); em(g, 50, -62, .46, .2, COMIDA[r.b].des); }, 100, .86))));
-    const c = el('div', 'card largo'); c.append(el('h2', '', 'O que vamos cozinhar?'), l); UI.abre(c);
+    this.f = 'receita'; this.pausa = 0; this.pronto = false; this.btM = null; Prato.zera(); Banca.monta(['faca', 'escumadeira', 'colher', 'tigela']); UI.topoJogo();
+    UI.passos([['Geladeira', icone(g => this.icoGel(g), 36, .42)], ['Cortar', icone(FERR.faca, 36, .42, 0, -10)], ['Pôr na panela', icone(FERR.escumadeira, 36, .36, -24, -24)], ['Mexer', icone(FERR.colher, 36, .42, -28, -30)], ['Servir', IC.fome()]].map(([nome, ico]) => ({ nome, ico }))); UI.passo(0); Mao.larga();
+    this.porta = 0; this.aberta = false; this.esc = { carne: null, legume: null }; UI.msg('Abra a geladeira!');
   },
-  cortar(n) { this.f = 'corta'; this.n = n; this.id = n ? this.r.b : this.r.a; this.cortes = [-96, -32, 32, 96].map(x => ({ x, ok: 0 })); if (!n) Mao.passo(0, 'faca', true); UI.msg(`Corte ${{ cenoura: 'a cenoura', frango: 'o frango', peixe: 'o peixe', batata: 'a batata-doce', carne: 'a carne', abobora: 'a abóbora' }[this.id]} nas linhas!`); },
+  cortar(n) { this.f = 'corta'; this.n = n; this.id = n ? this.r.b : this.r.a; this.cortes = [-96, -32, 32, 96].map(x => ({ x, ok: 0 })); if (!n) Mao.passo(1, 'faca', true); UI.msg(`Corte ${{ cenoura: 'a cenoura', frango: 'o frango', peixe: 'o peixe', batata: 'a batata-doce', carne: 'a carne', abobora: 'a abóbora' }[this.id]} nas linhas!`); },
+  icoGel(g) { cx(g, -38, -66, 76, 132, 14, '#8be5d8', TINTA, 7); linha(g, [[-36, -18], [36, -18]], TINTA, 6); linha(g, [[22, -48], [22, -32]], TINTA, 7); linha(g, [[22, -4], [22, 22]], TINTA, 7); },
+  /* ---- geladeira: medidas, prateleiras e bandeja da receita ---- */
+  gel() { const x0 = Banca.larg, livre = W - x0, h = H - TOPO - base() - 130, w = Math.min(livre - 130, h * 1.15, 460); return { x: x0 + livre / 2 - w / 2 + 34, y: TOPO + 20, w, h }; },
+  lug(id) { const q = this.gel(), t = COMIDA[id].tipo, l = Object.keys(COMIDA).filter(k => COMIDA[k].tipo === t); return { x: q.x + q.w * (l.indexOf(id) + .5) / 3, y: q.y + q.h * (t === 'carne' ? .3 : .76), s: Math.min(q.w / 3 * .82 / 340, q.h * .3 / 130) }; },
+  band(t) { const q = this.gel(); return { x: q.x + q.w / 2 - 34 + (t === 'carne' ? -82 : 82), y: q.y + q.h + 60, s: .36 }; },
+  abre() { this.aberta = true; Som.tom(180, .2, .2, 'sine', 320); Pt.parado = 0; if (temReceita()) return UI.msg('Escolha uma comida de cada prateleira.'); UI.msg('A comida acabou! Vamos ao mercado.'); const q = this.gel(), b = this.btM = botao('grande irmercado', 'Ir ao mercado', () => irPara('mercado', { volta: 'cozinha' })); b.style.left = (q.x + q.w / 2 - 34) * ESC + 'px'; b.style.top = (q.y + q.h + 28) * ESC + 'px'; UI.cam.append(b); },
+  escolhe(x, y) {
+    if (!this.aberta) { const q = this.gel(); if (x > q.x - 20 && x < q.x + q.w + 20 && y > q.y - 10 && y < q.y + q.h + 20) this.abre(); return; }
+    for (const t in this.esc) { const b = this.band(t); if (this.esc[t] && dist(x, y, b.x, b.y) < 56) { this.esc[t] = null; Som.pop(); return; } }
+    const q = this.gel(), id = Object.keys(COMIDA).find(k => { const p = this.lug(k); return Math.abs(x - p.x) < q.w / 6 && Math.abs(y - p.y) < q.h * .22; }); if (!id) return; if (!E.comida[id]) { Som.tom(200, .15, .15, 'triangle', 150); return UI.aviso(`Acabou: ${COMIDA[id].nome}. Tem no mercado!`); }
+    this.esc[COMIDA[id].tipo] = { id, t: 0 }; Som.pop(); Pt.parado = 0; const { carne: a, legume: b } = this.esc; if (a && b) { this.r = { a: a.id, b: b.id, cor: corReceita(a.id, b.id) }; UI.msg('Que receita gostosa! Vamos cozinhar.'); this.depois(() => this.cortar(0)); this.pausa = 1.3; }
+  },
+  desenhaGel(g) {
+    const q = this.gel(), k = this.porta, d = Math.min(96, q.w * .26);
+    eli(g, q.x + q.w / 2, q.y + q.h + 8, q.w * .56, 12, 'rgba(61,28,40,.2)'); cx(g, q.x - 12, q.y - 10, q.w + 24, q.h + 20, 26, '#5fc7b8', TINTA, 6); cx(g, q.x, q.y, q.w, q.h, 16, '#e9f7fb', TINTA, 5);
+    [.48, .97].forEach(a => cx(g, q.x + 4, q.y + q.h * a - 8, q.w - 8, 12, 5, '#b5dbe8', TINTA, 3));
+    if (k > .3) for (const id in COMIDA) {
+      const p = this.lug(id), t = COMIDA[id].tipo, usa = this.esc[t] && this.esc[t].id === id, n = E.comida[id] - (usa ? 1 : 0); g.globalAlpha = n > 0 ? 1 : .16; em(g, p.x, p.y, p.s, 0, COMIDA[id].des); g.globalAlpha = 1;
+      if (n > 0) { const bx = p.x + q.w / 6 - 30, by = p.y - q.h * .14; eli(g, bx, by, 19, 19, '#ffc93c', TINTA, 4); g.fillStyle = TINTA; g.font = '800 22px "Baloo 2",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, bx, by + 2); g.textAlign = 'start'; g.textBaseline = 'alphabetic'; }
+    }
+    /* a porta fecha a frente toda e, aberta, fica dobrada do lado esquerdo */
+    const w = mix(q.w + 24, -d, k), x = q.x - 12; g.save(); if (w < 0) g.translate(w, 0); cx(g, x, q.y - 10, Math.max(2, Math.abs(w)), q.h + 20, Math.min(26, Math.abs(w) / 2), w < 0 ? '#c9efe8' : '#8be5d8', TINTA, 6);
+    if (w > 60) { linha(g, [[x + w - 34, q.y + q.h * .34], [x + w - 34, q.y + q.h * .62]], TINTA, 18); linha(g, [[x + w - 34, q.y + q.h * .34], [x + w - 34, q.y + q.h * .62]], '#fff3e2', 9); em(g, x + w * .42, q.y + q.h * .4, 2.6 * Math.min(1, w / q.w), 0, g => { g.fillStyle = '#5fc7b8'; pata(g); }); }
+    else if (w < -60) [.3, .6, .88].forEach(a => cx(g, x + 10, q.y + q.h * a, -w - 20, 12, 5, '#fff', TINTA, 3)); g.restore();
+    if (!this.aberta || this.btM) return; const a = this.band('carne'), b = this.band('legume'); cx(g, a.x - 82, a.y - 42, b.x - a.x + 164, 88, 26, '#c98a4b', TINTA, 5); cx(g, a.x - 72, a.y - 35, b.x - a.x + 144, 70, 20, '#f3cf9f', TINTA, 3); linha(g, [[(a.x + b.x) / 2 - 11, a.y], [(a.x + b.x) / 2 + 11, a.y]], TINTA, 7); linha(g, [[(a.x + b.x) / 2, a.y - 11], [(a.x + b.x) / 2, a.y + 11]], TINTA, 7);
+    for (const t in this.esc) { const e = this.esc[t], z = this.band(t); if (!e) { g.setLineDash([9, 9]); eli(g, z.x, z.y, 52, 25, null, '#b5713f', 4); g.setLineDash([]); continue; } const p = this.lug(e.id), f = 1 - (1 - e.t) ** 3; em(g, mix(p.x, z.x, f), mix(p.y, z.y, f) - Math.sin(f * Math.PI) * 40, mix(p.s, z.s, f), 0, COMIDA[e.id].des); }
+  },
   progresso() {
+    if (this.f === 'receita') return (this.aberta ? 1 : 0) / 3 + Object.values(this.esc).filter(Boolean).length / 3;
     if (this.f === 'corta') return (this.n * 4 + this.cortes.filter(c => c.ok).length) / 8;
     if (this.f === 'panela') return this.it.filter(i => i.d).length / 3;
     if (this.f === 'mexe') return this.volta / (TAU * 5); return this.f === 'come' ? Prato.n / Prato.tot : 0;
@@ -17,13 +44,14 @@ CENAS.cozinha = {
   tab() { return { x: W / 2, y: (TOPO + H - base()) / 2 + 12, s: Math.min(1.7, (W - 60) / 400, (H - TOPO - base()) / 350) }; },
   panela() { return { x: W / 2, y: H - base() - 150 * this.k(), s: this.k() }; }, k() { return Math.min(1.25, (H - TOPO - base()) / 470, W / 520); },
   prato(i) { const k = this.k(); return { x: W / 2 + (i - 1) * Math.min(230 * k, W * .31), y: TOPO + 62 * k + (i === 1 ? 0 : 18 * k), s: k }; },
-  encher() { this.f = 'panela'; this.it = [this.r.a, this.r.b, 'arroz'].map((id, i) => ({ id, i, d: false, dx: 0, dy: 0 })); this.den = []; Mao.passo(1, 'escumadeira', true); UI.msg('Com a escumadeira, leve tudo para a panela!'); },
-  mexer() { this.f = 'mexe'; this.volta = 0; this.ang = null; this.gira = 0; Mao.passo(2, 'colher', true); UI.msg('Mexa em círculos com a colher!'); },
-  servir() { this.f = 'come'; Prato.zera(); Mao.passo(3, 'tigela'); UI.msg(`Ponha a tigela na frente de ${A.nome}!`); },
+  encher() { this.f = 'panela'; this.it = [this.r.a, this.r.b, 'arroz'].map((id, i) => ({ id, i, d: false, dx: 0, dy: 0 })); this.den = []; Mao.passo(2, 'escumadeira', true); UI.msg('Com a escumadeira, leve tudo para a panela!'); },
+  mexer() { this.f = 'mexe'; this.volta = 0; this.ang = null; this.gira = 0; Mao.passo(3, 'colher', true); UI.msg('Mexa em círculos com a colher!'); },
+  servir() { this.f = 'come'; for (const k of [this.r.a, this.r.b]) E.comida[k] = Math.max(0, E.comida[k] - 1); salva(); Prato.zera(); Mao.passo(4, 'tigela'); UI.msg(`Ponha a tigela na frente de ${A.nome}!`); },
   roda() { return { x: W / 2, y: (TOPO + H - base()) / 2 + 6, r: Math.min(W * .4, (H - TOPO - base()) * .46) }; },
   mesa() { const L = lugarPet(); L.y -= 16; return { L, x: L.x, y: L.y - 30 * L.s, s: L.s }; },
   depois(f) { this.pausa = .85; this.vai = f; Som.estrela(); Pt.parado = 0; },
   atualiza(dt) {
+    if (this.f === 'receita') { this.porta += ((this.aberta ? 1 : 0) - this.porta) * Math.min(1, dt * 7); for (const t in this.esc) if (this.esc[t]) this.esc[t].t = Math.min(1, this.esc[t].t + dt * 2.4); }
     if (this.pausa) { this.pausa -= dt; if (this.pausa <= 0) { this.pausa = 0; const f = this.vai; f(); } }
     if (this.f === 'panela' || this.f === 'mexe') { const p = this.f === 'mexe' ? this.roda() : this.panela(); if (Math.random() < dt * 6) part({ x: p.x + rnd(-90, 90), y: p.y - 60, vy: -70, v: 1.6, r: rnd(12, 24), tipo: 'vapor' }); }
     if (this.f === 'come' && !this.pausa && Prato.come(dt, this.mesa(), this.r.cor, 18)) this.depois(() => this.acaba());
@@ -33,7 +61,7 @@ CENAS.cozinha = {
     if (this.cortes.every(c => c.ok) && !this.pausa) this.depois(() => this.n ? this.encher() : this.cortar(1));
   },
   aperta(x, y) {
-    if (this.pausa || this.f === 'receita' || (this.f === 'come' && Prato.posta)) return; if (!Mao.tem) return Banca.toca(x, y);
+    if (this.pausa || (this.f === 'come' && Prato.posta)) return; if (this.f === 'receita') return this.escolhe(x, y); if (!Mao.tem) return Banca.toca(x, y);
     if (this.f === 'corta') { const t = this.tab(); /* tocar em cima da linha também corta */ for (const c of this.cortes) if (!c.ok && Math.abs(x - t.x - c.x * t.s) < 24 * t.s && Math.abs(y - t.y) < 80 * t.s) { c.ac = 1e3; this.corta(x, y - 2, x, y); break; } }
     if (this.f === 'panela' && !this.pego && (this.pego = this.it.find(i => !i.d && dist(x, y, this.prato(i.i).x, this.prato(i.i).y) < 95 * this.k()) || null)) Som.pop();
     if (this.f === 'mexe') this.ang = null; if (this.f === 'come') Prato.tenta(this.mesa(), 280);
@@ -49,7 +77,8 @@ CENAS.cozinha = {
   acaba() { A.fome = 100; A.carinho = Math.min(100, A.carinho + 8); A.vai = 14; this.pronto = true; Som.voz(PETS[A.id]); sucesso('Que delícia!', `${A.nome} comeu tudinho!`, 3, 'comida'); },
   naPanela(x, y) { const i = this.pego, p = this.panela(); if (dist(x, y, p.x, p.y - 50 * p.s) > 125 * p.s) return; this.pego = null; i.d = true; this.den.push(i.id); Som.splash(); estouro(p.x, p.y - 70 * p.s, '#cdeefa', 14, 240, 8); if (this.it.every(i => i.d)) this.depois(() => this.mexer()); },
   dica() {
-    if (this.pausa || this.pronto || this.f === 'receita' || (this.f === 'come' && Prato.posta)) return null; if (!Mao.tem) return Mao.dica();
+    if (this.pausa || this.pronto || (this.f === 'come' && Prato.posta)) return null;
+    if (this.f === 'receita') { if (this.btM) return [centroDe(this.btM)]; if (!this.aberta) { const q = this.gel(); return [{ x: q.x + q.w - 22, y: q.y + q.h * .5 }]; } const t = Object.keys(this.esc).find(t => !this.esc[t]), id = Object.keys(COMIDA).find(k => COMIDA[k].tipo === t && E.comida[k] > 0); return id && [this.lug(id)]; } if (!Mao.tem) return Mao.dica();
     if (this.f === 'corta') { const t = this.tab(), c = this.cortes.find(c => !c.ok); return c && [{ x: t.x + c.x * t.s, y: t.y - 80 * t.s }, { x: t.x + c.x * t.s, y: t.y + 70 * t.s }]; }
     if (this.f === 'panela') { const i = this.it.find(i => !i.d), p = this.panela(); return i && [this.pego ? { x: p.x, y: p.y - 50 * p.s } : this.prato(i.i)]; }
     if (this.f === 'mexe') { const r = this.roda(); return Array.from({ length: 17 }, (_, i) => ({ x: r.x + Math.cos(i / 16 * TAU) * r.r * .5, y: r.y + Math.sin(i / 16 * TAU) * r.r * .5 })); }
@@ -58,7 +87,7 @@ CENAS.cozinha = {
   pedacos(g, id) { const r = semente(id.length * 7); if (id === 'arroz') { eli(g, 0, -14, 62, 34, '#fffaf0', TINTA, 5); for (let i = 0; i < 26; i++) eli(g, -46 + r() * 92, -36 + r() * 40, 7, 3.5, '#fff', '#dccdb4', 2, r() * 3); return; } for (let i = 0; i < 9; i++) em(g, -44 + (i % 5) * 22 + r() * 6, 4 - (i / 5 | 0) * 22 + r() * 8, 1, r() * 2, g => cx(g, -15, -14, 30, 28, 8, COMIDA[id].cor, TINTA, 4)); },
   desenha(g) {
     if (this.f === 'come') return this.desenhaCome(g);
-    fundo(g, 'cozinha'); if (this.f === 'receita') Banca.desenha(g);
+    fundo(g, 'cozinha'); if (this.f === 'receita') { Banca.desenha(g); this.desenhaGel(g); }
     if (this.f === 'corta') {
       const t = this.tab(); em(g, t.x, t.y, t.s, 0, g => {
         cx(g, -196, -100, 392, 214, 26, '#8d5a3b', TINTA, 5); cx(g, -196, -108, 392, 206, 26, '#e0a76c', TINTA, 5); [-70, -20, 40, 78].forEach(y => pinta(g, new Path2D(`M-176,${y} Q-60,${y - 10} 40,${y + 2} T176,${y - 4}`), null, 'rgba(160,96,48,.35)', 4)); eli(g, 170, -84, 9, 9, '#7f4a33', TINTA, 4);

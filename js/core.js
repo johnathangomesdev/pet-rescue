@@ -202,7 +202,7 @@ const Som = {
 const CHAVE = 'meu_resgatinho_v1'; // a chave não muda: saves antigos (um pet só) são convertidos em carrega()
 /* E = a casa toda; A = o pet que está sendo cuidado agora */
 const CUIDADOS = ['dentes', 'olhos', 'orelhas', 'patas', 'ferida', 'pulgas'];
-const novoEstado = () => ({ v: 2, pets: [], sel: 0, dia: 1, estrelas: 0, chao: [] });
+const novoEstado = () => ({ v: 2, pets: [], sel: 0, dia: 1, estrelas: 0, chao: [], roupas: [], comida: { frango: 1, peixe: 1, carne: 1, cenoura: 1, batata: 1, abobora: 1 } });
 const novoPet = (id, nome) => ({ id, nome, fome: 25, higiene: 5, carinho: 35, lama: true, roupa: {}, vai: 0, rot: {}, cuid: { dentes: 15, olhos: 10, orelhas: 15, patas: 15, ferida: 0, pulgas: 0 } });
 let E = novoEstado(), A = null;
 function salva() { if (!E.pets.length) return; E.sel = Math.max(0, E.pets.indexOf(A)); try { localStorage.setItem(CHAVE, JSON.stringify(E)); } catch (_) {} }
@@ -215,7 +215,10 @@ function carrega() {
       s = { pets: [a], dia: s.dia, estrelas: s.estrelas };
     }
     s.pets = (s.pets || []).filter(a => PETS[a.id]).slice(0, 3).map(a => { const n = Object.assign(novoPet(a.id, a.nome), a); n.cuid = Object.assign(novoPet(a.id).cuid, a.cuid); for (const k in n.roupa) if (!ROUPAS[n.roupa[k]]) delete n.roupa[k]; return n; });
-    if (!s.pets.length) return false; E = Object.assign(novoEstado(), s); A = E.pets[E.sel] || E.pets[0]; return true;
+    if (!s.pets.length) return false;
+    // antes do mercado as estrelas só liberavam roupas: o que já estava liberado continua no armário
+    if (!Array.isArray(s.roupas)) s.roupas = Object.keys(ROUPAS).filter(id => ROUPAS[id].est && (s.estrelas >= ROUPAS[id].est || s.pets.some(a => Object.values(a.roupa).includes(id)))); s.comida = Object.assign(novoEstado().comida, s.comida);
+    E = Object.assign(novoEstado(), s); A = E.pets[E.sel] || E.pets[0]; return true;
   } catch (_) { return false; }
 }
 

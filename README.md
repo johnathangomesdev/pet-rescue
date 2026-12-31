@@ -13,10 +13,11 @@ HTML5 + CSS + JavaScript puro + Canvas 2D, sem bibliotecas e sem build. Abra `in
 2. **Banho:** bichinhos no lixo, pré-lavagem, xampu, esponja com espuma, segunda lavagem, toalha, secador (o pelo embaraça) e escova.
 3. **Sala:** os pets passeiam, brincam e dormem. Toque em um para cuidar dele. Balões mostram fome, sujeira, coceira ou falta de carinho.
 4. **Higiene:** dentes, olhos (remelas, bichinhos, colírio), orelhas, patas (sabão, esponja, pano, cortar e lixar unhas), dodói (limpar, remédio, curativo) e pulgas (um clique com a lupa dá o zoom, 4 setas para mover a câmera, pinça).
-5. **Cozinha:** corte, ponha na panela com a escumadeira, mexa e ponha a tigela na frente do pet: ele come sozinho.
-6. **Faxina:** a casa vai ficando suja com o tempo: cocô, xixi, lixinhos, pegadas e teias.
-7. **Armário:** chapéu, roupa, acessório, coleira e brinquedo. As estrelas liberam peças novas.
-8. **Dormir:** passa o dia; todo mundo acorda precisando de cuidados.
+5. **Cozinha:** abra a geladeira, escolha uma carne e um legume, corte, ponha na panela com a escumadeira, mexa e ponha a tigela na frente do pet: ele come sozinho.
+6. **Faxina:** a casa vai ficando suja com o tempo: cocô, xixi, lixinhos, pegadas e teias. No chão, primeiro o produto e depois o pano.
+7. **Armário:** chapéu, roupa, acessório, coleira e brinquedo. Peças novas são compradas no mercado.
+8. **Mercado:** gaste as estrelas em comida para a geladeira e em roupas. Quando a comida acaba, é preciso ir lá.
+9. **Dormir:** passa o dia; todo mundo acorda precisando de cuidados.
 
 A ordem do dia é banho, comida, higiene e roupa. No fim de cada uma aparece uma tela de sucesso, e depois o dedo mostra a próxima.
 

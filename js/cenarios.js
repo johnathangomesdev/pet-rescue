@@ -54,6 +54,11 @@ const FUNDOS = {
     const q = g.createLinearGradient(0, y, 0, H); q.addColorStop(0, '#79cdbf'); q.addColorStop(1, '#a5e2d6'); g.fillStyle = q; g.fillRect(0, y, W, H - y); linha(g, [[0, y], [W, y]], TINTA, 6);
     g.globalAlpha = .22; const r = semente(2); for (let i = 0; i < 90; i++) eli(g, r() * W, y + 14 + r() * (H - y), 3 + r() * 6, 2 + r() * 4, '#fff'); g.globalAlpha = 1;
   },
+  mercado(g) {
+    const y = H - 150; parede(g, y, '#ffe2a8', '#ffd98f', g => { eli(g, 0, 0, 10, 10); g.fill(); });
+    g.fillStyle = '#e9eef0'; g.fillRect(0, y, W, H - y); for (let x = -W; x < W * 2; x += 110) linha(g, [[W / 2 + (x - W / 2) * .8, y], [W / 2 + (x - W / 2) * 1.5, H]], 'rgba(90,110,130,.18)', 4); linha(g, [[0, y + 52], [W, y + 52]], 'rgba(90,110,130,.18)', 4); rodape(g, y);
+    const n = Math.ceil(W / 80), w = W / n, h = TOPO * .5; for (let i = 0; i < n; i++) pinta(g, new Path2D(`M${i * w},0 L${(i + 1) * w},0 L${(i + 1) * w},${h} A${w / 2},${w / 2.6} 0 0 1 ${i * w},${h}Z`), i % 2 ? '#fff3e2' : '#ff7059', TINTA, 5); // toldo
+  },
   faxina(g) {
     const y = H * .36; parede(g, y, '#a9ddd0', '#98d1c3', pata); if (W > 900) { janela(g, W * .09, y * .26, 190, y * .5); quadroP(g, W * .8, y * .5, 1); }
     chaoMadeira(g, y); rodape(g, y); planta(g, W * .94, y + 24, .7);

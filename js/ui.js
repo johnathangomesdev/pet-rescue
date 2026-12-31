@@ -14,7 +14,7 @@ const IC = {
   panela: () => icone(g => { pinta(g, 'M-20,-44 Q-28,-56 -18,-66 M8,-44 Q0,-56 10,-66', null, '#fff', 7); cx(g, -70, -14, 140, 18, 9, TINTA); pinta(g, 'M-50,-22 L50,-22 L44,38 Q0,48 -44,38Z', '#ff7059', TINTA, 6); cx(g, -58, -34, 116, 18, 9, '#ffc93c', TINTA, 5); }, 48, .58, 0, 8),
   roupa: () => icone(g => { g.translate(0, 148); ROUPAS.listrada.des(g); }, 48, .27), cabide: () => icone(g => { g.translate(0, 148); ROUPAS.listrada.des(g); }, 48, .27),
   escova: () => icone(FERR.escovadente, 48, .5, -36, 0), lupa: () => icone(FERR.lupa, 48, .52, -14, -14), mais: () => icone(g => { pinta(g, coracao, '#ff6f7d', TINTA, 3.4); linha(g, [[0, -14], [0, 6]], '#fff', 5); linha(g, [[-10, -4], [10, -4]], '#fff', 5); }, 48, 1.15, 0, 7), rosto: id => icone(g => { g.translate(0, 350); desenhaCabeca(g, PETS[id]); desenhaRosto(g, PETS[id], { t: 1 }); }, 48, .27),
-  pa: () => icone(FERR.pa, 48, .52, -18, 30),
+  mercado: () => icone(g => { linha(g, [[-62, -34], [-44, -34], [-26, 26], [40, 26]], TINTA, 9); em(g, 22, -34, .3, -1.1, COMIDA.cenoura.des); em(g, -6, -30, .24, -.5, COMIDA.peixe.des); pinta(g, 'M-44,-22 L58,-22 L44,16 L-30,16Z', '#ff7059', TINTA, 6); [-16, 32].forEach(x => eli(g, x, 42, 9, 9, '#ffc93c', TINTA, 5)); }, 48, .62), pa: () => icone(FERR.pa, 48, .52, -18, 30),
   lua: () => icone(g => { pinta(g, 'M12,-40 C-34,-38 -48,8 -22,32 C2,54 38,40 44,12 C14,26 -10,-6 12,-40Z', '#ffe08a', TINTA, 6); em(g, 26, -18, .9, 0, g => pinta(g, estrela, '#fff', TINTA, 3)); }, 48, .72)
 };
 const UI = {

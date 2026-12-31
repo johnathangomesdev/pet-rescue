@@ -6,14 +6,14 @@ Idioma do jogo, do código e do usuário: português (BR). Sem build e sem bibli
 |---|---|
 | `js/core.js` | Tela, ponteiro, partículas, `Som` (síntese), save (`localStorage` `meu_resgatinho_v1`), troca de cena, mão de dica, laço |
 | `js/pet.js` | `PETS` (cores), `desenhaPet`, `Camada` (sujeira que se apaga), camadas de lama, encardido e molhado |
-| `js/objetos.js` | `FERR` (ferramentas), `ROUPAS` (`est` = estrelas para liberar), `BICHOS`, `COMIDA`, `RECEITAS` |
+| `js/objetos.js` | `FERR` (ferramentas), `ROUPAS` (`est` = preço no mercado, 0 já vem), `BICHOS`, `COMIDA` (`tipo` carne ou legume) |
 | `js/cenarios.js` | `FUNDOS`, desenhados uma vez por tamanho de tela |
 | `js/ui.js` | Botões e janelas em HTML |
 | `js/jogo.js` | Base dos mini games: `Banca` (ferramentas no cenário), `Mao` (a que foi pega), `Lixo`, classe `Jogo`, `passoEsfrega/Pontos/Catar/Gotas` |
 | `js/sucesso.js` | `sucesso(titulo, texto, estrelas, qual)`: tela de fim de tarefa com a rotina do pet |
 | `js/inicio.js` | Cenas inicio, escolha, resgate |
 | `js/casa.js` | Sala com até `MAX_PETS` pets, necessidades (`quer`), sujeira da casa (`sujaCasa`), noite |
-| `js/banho.js`, `js/higiene.js`, `js/cozinha.js`, `js/faxina.js`, `js/armario.js` | Uma cena de cuidado por arquivo (higiene tem o menu e as 6 partes) |
+| `js/banho.js`, `js/higiene.js`, `js/cozinha.js`, `js/faxina.js`, `js/armario.js`, `js/mercado.js` | Uma cena de cuidado por arquivo (higiene tem o menu e as 6 partes) |
 
 - **GitHub Pages:** serve a branch `main`, pasta raiz, em https://johnathangomesdev.github.io/pet-rescue/ . Só caminhos relativos; `.nojekyll` evita o processamento do Jekyll.
 - **Coordenadas:** unidades virtuais `W`×`H` (mínimo 600×720), `ESC` = px por unidade. `TOPO` e `BASE` = faixas ocupadas pela interface. No CSS, `1em` = 16 unidades (`--u`).
@@ -27,6 +27,8 @@ Idioma do jogo, do código e do usuário: português (BR). Sem build e sem bibli
 - **Passo novo:** mais um item na lista de `this.comeca([...])`, com `nome, ferr, msg` e um dos `passo*`. Ícone da barra de passos em `ICO`.
 - **Resgate (pedido do usuário):** todo pet novo passa pela rua (carinho, depois comida) antes de ir para casa, e nada além da casa cheia impede de resgatar outro.
 - **Comida (pedido do usuário):** nunca dar na boca. A criança põe a tigela (`Prato`) e o pet come sozinho, na cozinha e na rua. Para levar os pedaços à panela, talher de cozinha (`escumadeira`), nunca a pinça.
+- **Mercado e geladeira (pedido do usuário):** estrelas são o dinheiro. `E.comida` = estoque (cada refeição gasta 1 carne e 1 legume ao servir), `E.roupas` = compradas (`tenho(id)`). Sem comida e sem estrelas, o mercado dá os ingredientes (`brinde`): o jogo nunca pode travar.
+- **Faxina (pedido do usuário):** produto em cima da mancha, depois o pano.
 - **Som no iPhone:** o Safari só libera ou retoma o áudio ao soltar o dedo (`Som.liga` em `main.js`); depois de interrompido o estado é `interrupted`, não `suspended`. `semSilencio` faz tocar com a chave de silencioso ligada.
 - **Cena:** `entra, atualiza(dt), desenha(g), aperta, move, solta, dica, progresso`. `dica()` devolve o caminho da mão; com `.esfrega` ela balança no lugar.
 - **`Camada`:** grade de 14×14 mede quanto falta limpar; o passo termina com ~5% de resto, para não obrigar a caçar o último pontinho.
