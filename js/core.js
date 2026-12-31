@@ -126,17 +126,32 @@ function desenhaParts(g) {
 
 /* ---------- som (tudo sintetizado, sem arquivos) ---------- */
 const Som = {
-  c: null, mudo: false, ult: {},
+  c: null, mudo: false, ult: {}, relogio: -1, parou: 0,
+  /* chamado em todo toque. O iPhone interrompe o som (ligação, tela bloqueada, troca de app) e só
+     deixa voltar dentro de um toque; às vezes o contexto diz que toca, mas o relógio dele parou */
   liga() {
+    if (this.c && (this.c.state === 'closed' || this.parou > 1)) { const v = this.c; this.c = this.out = null; if (v.state !== 'closed') v.close().catch(() => {}); }
     if (!this.c) {
       const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
-      this.c = new A(); this.out = this.c.createGain(); this.out.gain.value = this.mudo ? 0 : .5; this.out.connect(this.c.destination);
+      this.semSilencio(); this.c = new A(); this.relogio = -1; this.parou = 0; this.out = this.c.createGain(); this.out.gain.value = this.mudo ? 0 : .5; this.out.connect(this.c.destination);
       const n = this.c.sampleRate, b = this.c.createBuffer(1, n, n), d = b.getChannelData(0);
       for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
       this.ruido = b; this.prox = this.c.currentTime + .3; this.nota = 0;
     }
-    if (this.c.state === 'suspended') this.c.resume();
+    this.volta(); if (this.el && this.el.paused) this.el.play().catch(() => {});
   },
+  volta() { if (this.c && this.c.state !== 'running' && this.c.state !== 'closed') this.c.resume().catch(() => {}); },
+  /* no iPhone a chave de silencioso cala o som sintetizado; como "playback" ele toca assim mesmo.
+     Antes do iOS 16.4 não há audioSession: um áudio mudo em laço tem o mesmo efeito */
+  semSilencio() {
+    try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return; } } catch (_) {}
+    if (this.el || !(/iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1))) return;
+    const n = 8000, b = new Uint8Array(44 + n).fill(128), d = new DataView(b.buffer), txt = (p, s) => [...s].forEach((c, i) => { b[p + i] = c.charCodeAt(0); });
+    txt(0, 'RIFF'); d.setUint32(4, 36 + n, true); txt(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, n, true); d.setUint32(28, n, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); txt(36, 'data'); d.setUint32(40, n, true);
+    this.el = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); this.el.loop = true; this.el.setAttribute('playsinline', '');
+  },
+  /* a cada quadro: percebe o relógio parado com o contexto "tocando" */
+  vigia(dt) { if (!this.c || this.c.state !== 'running') { this.parou = 0; return; } const t = this.c.currentTime; this.parou = t === this.relogio ? this.parou + dt : 0; this.relogio = t; },
   setMudo(m) { this.mudo = m; if (this.out) this.out.gain.value = m ? 0 : .5; },
   tom(f, dur, vol = .2, tipo = 'sine', f2 = f, atraso = 0) {
     if (!this.c) return; const t = this.c.currentTime + atraso, o = this.c.createOscillator(), v = this.c.createGain();
@@ -253,5 +268,5 @@ function quadro(t) {
   if (cena && cena.progresso) { const p = lim(cena.progresso() || 0, 0, 1); if (Math.abs(p - (Pt.prog || 0)) > .004) { Pt.travado = 0; Pt.prog = p; } else if (!UI.aberto) Pt.travado += dt; UI.barra(p); }
   if (cena && !UI.aberto) Mao.desliza(dt);
   if (cena) { if (!UI.aberto || cena.sempre) cena.atualiza(dt); atualizaParts(dt); cena.desenha(tela); desenhaParts(tela); maoDica(); }
-  Som.musica(); requestAnimationFrame(quadro);
+  Som.vigia(dt); Som.musica(); requestAnimationFrame(quadro);
 }

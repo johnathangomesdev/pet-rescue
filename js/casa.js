@@ -41,7 +41,7 @@ CENAS.casa = {
   faz(id) {
     if (this.noite) return;
     if (id === 'faxina') return E.chao.length ? irPara('faxina') : UI.aviso('A casa já está limpinha!');
-    if (id === 'resgatar') return this.vivos.some(v => v.a.lama) ? UI.aviso('Primeiro dê banho em quem já está em casa!') : irPara('escolha');
+    if (id === 'resgatar') return irPara('escolha');
     if (id === 'dormir') { const f = E.pets.find(a => a.fome < 25); if (f) return UI.aviso(`${f.nome} está com fome. Dê comida antes de dormir!`); this.noite = .01; this.virou = false; this.vivos.forEach(v => { v.modo = 'cama'; }); UI.cam.classList.add('some'); return; }
     if (A.lama && id !== 'banho') return UI.aviso('Quanta lama! Primeiro o banho.');
     if (id === 'banho') return A.higiene > 85 ? UI.aviso(`O pelo de ${A.nome} já está brilhando!`) : irPara('banho');

@@ -25,6 +25,8 @@ Idioma do jogo, do código e do usuário: português (BR). Sem build e sem bibli
 - **Lupa:** só um clique no pet, que dá o zoom.
 - **Rotina:** banho, comida, higiene, roupa (`ROTINA`, `proximo(a)`). Cada tarefa completa termina em `sucesso()`; de volta à sala, o dedo aponta a próxima. Na higiene, cada parte tem só uma comemoração curta; a tela vem quando as 6 acabam.
 - **Passo novo:** mais um item na lista de `this.comeca([...])`, com `nome, ferr, msg` e um dos `passo*`. Ícone da barra de passos em `ICO`.
+- **Resgate (pedido do usuário):** todo pet novo passa pela rua (carinho, depois comida) antes de ir para casa, e nada além da casa cheia impede de resgatar outro.
+- **Som no iPhone:** o Safari só libera ou retoma o áudio ao soltar o dedo (`Som.liga` em `main.js`); depois de interrompido o estado é `interrupted`, não `suspended`. `semSilencio` faz tocar com a chave de silencioso ligada.
 - **Cena:** `entra, atualiza(dt), desenha(g), aperta, move, solta, dica, progresso`. `dica()` devolve o caminho da mão; com `.esfrega` ela balança no lugar.
 - **`Camada`:** grade de 14×14 mede quanto falta limpar; o passo termina com ~5% de resto, para não obrigar a caçar o último pontinho.
 - **Pet novo:** entrada em `PETS` (`tipo: 'cao'` ou `'gato'`). **Roupa nova:** entrada em `ROUPAS`.
